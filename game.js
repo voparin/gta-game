@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.46.2';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.47.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -1972,6 +1972,12 @@ function pushOutOfRect(o, rc) {
   return { nx, ny };
 }
 
+function wreckable(c) { return c && c.maxHealth !== undefined && !c.horse && !c.plane && c.type !== 'bike'; }   // igazi autó (nem ló / repülő / bicikli)
+function wreckCar(c) {                                // azonnali összetörés: roncs + füst (ADR-0023 ütközés)
+  c.health = 0; c.wrecked = true;
+  for (let i = 0; i < 12; i++) addSmoke(c.x, c.y, 0, 0, true);
+  if (c === car) c.crashT = clock;                   // a drift-kombó is lássa a becsapódást
+}
 function collide(o, bounce) {
   for (const ch of chunksAround(o.x, o.y, o.r + OB_REACH)) {
     for (const ob of ch.obstacles) {
@@ -1988,6 +1994,7 @@ function collide(o, bounce) {
           const vn = o.vx * nx + o.vy * ny;
           if (vn < 0) { o.vx -= 1.4 * vn * nx; o.vy -= 1.4 * vn * ny; o.vx *= 0.6; o.vy *= 0.6; }
           if (vn < -150) o.crashT = clock;
+          if (vn < -30 && wreckable(o) && !o.wrecked) wreckCar(o);   // ütközéskor azonnal összetörik (nem a lassú súrlódástól)
         }
       }
     }

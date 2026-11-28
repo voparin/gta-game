@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.47.0 – 2026-11-28
+- Ütközéskor az autó azonnal összetörik: bármelyik autó (a tiéd és az AI-é is) roncs lesz, ha nekiütközik valaminek (a lassú súrlódás nem). A roncs a szokásos módon viselkedik.
+
 ## 0.46.2 – 2026-11-28
 - Élethűbb autótörés: ahogy fogy az autó élete, karcok és horpadások jelennek meg, erős sérülésnél repedt szélvédő és füst; a roncs kormos, betört ablakú és lángol. A játékmenet (mennyit bír az autó) nem változott.
 
