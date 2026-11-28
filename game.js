@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.46.1';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.46.2';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -427,7 +427,7 @@ function nearestTrolleyStop(x, y) {
 function spawnTrolley(dir, road, along) {
   const c = spawnAiCar('h', dir, road, along);
   applyCarModel(c, TROLLEY);
-  Object.assign(c, { citybus: true, trolley: true, health: 12, dwellUntil: 0, lastStop: null });
+  Object.assign(c, { citybus: true, trolley: true, health: 12, maxHealth: 12, dwellUntil: 0, lastStop: null });
   c.ai.speed = 280;
   return c;
 }
@@ -1733,7 +1733,7 @@ const MENU_ROWS = ['Folytatás', 'Szkin', 'Autó'];
 
 function makeCar(x, y, angle, color) {
   return { x, y, angle, vx: 0, vy: 0, r: 28, len: 72, wid: 36, color, skid: false,
-    braking: false, lastWheels: null, health: 6, wrecked: false, ai: null, ...DEFAULT_MODEL };
+    braking: false, lastWheels: null, health: 6, maxHealth: 6, wrecked: false, ai: null, ...DEFAULT_MODEL };
 }
 
 let nitroTank = 100;   // a nitró szintje autóváltáson át is megmarad (nem lehet váltással újratölteni)
@@ -2116,7 +2116,7 @@ function spawnAiCar(axis, dir, road, along) {
 function spawnCityBus(axis, dir, road, along) {
   const c = spawnAiCar(axis, dir, road, along);
   applyCarModel(c, CITY_BUS);
-  Object.assign(c, { citybus: true, health: 12, dwellUntil: 0, lastStop: null });
+  Object.assign(c, { citybus: true, health: 12, maxHealth: 12, dwellUntil: 0, lastStop: null });
   c.ai.speed = 300;
   return c;
 }
@@ -2712,7 +2712,7 @@ function spawnPolice() {
   const angle = axis === 'h' ? (dir > 0 ? 0 : Math.PI) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2);
   const c = makeCar(pos.x, pos.y, angle, POLICE_MODEL.color);
   applyCarModel(c, POLICE_MODEL);
-  Object.assign(c, { police: true, chasing: true, health: 10, stuckT: 0, reverseT: 0 });
+  Object.assign(c, { police: true, chasing: true, health: 10, maxHealth: 10, stuckT: 0, reverseT: 0 });
   c.vx = Math.cos(angle) * 300; c.vy = Math.sin(angle) * 300;
   aiCars.push(c);
   return c;
@@ -5270,6 +5270,36 @@ function drawCar(c, n) {
   }
   ctx.fillStyle = c.braking && !c.wrecked ? '#ff3030' : '#801010';
   ctx.fillRect(-L / 2, -W / 2 + 3, 3, 7); ctx.fillRect(-L / 2, W / 2 - 10, 3, 7);
+  const dmg = clamp(1 - (c.health || 0) / (c.maxHealth || c.health || 1), 0, 1);     // sérülés aránya (0 = ép, 1 = roncs)
+  if (!c.wrecked && dmg > 0.01) {                                                     // fokozatos, élethű sérülés: karcok, horpadások, repedt szélvédő
+    const rr = rng(Math.round(c.x) * 131 + Math.round(c.y) * 17 + (c.len | 0));       // a horpadások helye stabil, nem villódzik
+    const scratches = Math.round(dmg * 6);
+    ctx.strokeStyle = 'rgba(30,25,20,0.6)'; ctx.lineWidth = 1;
+    for (let i = 0; i < scratches; i++) {                                             // karcok a karosszérián
+      const sx = (rr() - 0.5) * (L - 16), sy = (rr() - 0.5) * (W - 8), dl = 4 + rr() * 7, a = rr() * Math.PI;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a) * dl, sy + Math.sin(a) * dl); ctx.stroke();
+    }
+    const dents = Math.round(dmg * 4);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    for (let i = 0; i < dents; i++) {                                                 // horpadások (sötét foltok)
+      const sx = (rr() - 0.5) * (L - 20), sy = (rr() - 0.5) * (W - 10);
+      ctx.beginPath(); ctx.ellipse(sx, sy, 3 + rr() * 3, 2 + rr() * 2, rr() * 3, 0, Math.PI * 2); ctx.fill();
+    }
+    if (dmg > 0.5) {                                                                  // erős sérülés: repedt szélvédő és kis füst
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 0.8;
+      for (const dy of [-3, 0, 3]) { ctx.beginPath(); ctx.moveTo(L / 2 - 24, -3); ctx.lineTo(L / 2 - 18, dy); ctx.stroke(); }
+      if (Math.random() < 0.3) addSmoke(c.x, c.y, 0, -5, true);
+    }
+  }
+  if (c.wrecked) {                                                                    // roncs: kormos, betört ablakok, lángnyelvek
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    for (const [sx, sy] of [[-L / 4, -4], [L / 6, 5], [0, -W / 4], [L / 3, 2]]) { ctx.beginPath(); ctx.ellipse(sx, sy, 6, 4, 0, 0, Math.PI * 2); ctx.fill(); }   // koromfoltok
+    ctx.fillStyle = '#1a1a1a'; ctx.fillRect(L / 2 - 26, -W / 2 + 5, 10, W - 10);       // betört szélvédő
+    const fl = 8 + Math.random() * 10;                                               // lángnyelvek a motorháztetőn
+    for (const [cx, w0] of [['rgba(255,140,30,0.8)', 10], ['rgba(255,220,80,0.85)', 6]]) {
+      ctx.fillStyle = cx; ctx.beginPath(); ctx.moveTo(L / 4 - w0, 0); ctx.lineTo(L / 4, -fl); ctx.lineTo(L / 4 + w0, 0); ctx.closePath(); ctx.fill();
+    }
+  }
   if (c.nitroOn) {                                  // nitróláng a kipufogóból
     const fl = 14 + Math.random() * 10;
     ctx.fillStyle = 'rgba(80,170,255,0.85)';

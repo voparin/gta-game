@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.46.2 – 2026-11-28
+- Élethűbb autótörés: ahogy fogy az autó élete, karcok és horpadások jelennek meg, erős sérülésnél repedt szélvédő és füst; a roncs kormos, betört ablakú és lángol. A játékmenet (mennyit bír az autó) nem változott.
+
 ## 0.46.1 – 2026-11-28
 - Szebb grafika: az autók karosszériája fénylik (felső él világos, alsó sötét), lágyabb árnyék és lekerekített kerekek, éjjel fényszóró-kúp; az emberek kaptak enyhe térhatást (fény a törzsön és a fejen).
 
