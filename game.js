@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.46.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.46.1';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -5245,18 +5245,29 @@ function drawCar(c, n) {
   if (c.type === 'horse') { drawHorse(c, false); return; }
   ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.angle);
   const L = c.len, W = c.wid;
-  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-L / 2 + 5, -W / 2 + 5, L, W);
-  ctx.fillStyle = '#111';
-  for (const [x, y] of [[-L / 3, -W / 2 - 3], [L / 4, -W / 2 - 3], [-L / 3, W / 2 - 3], [L / 4, W / 2 - 3]]) ctx.fillRect(x - 8, y, 16, 6);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.roundRect(-L / 2 + 5, -W / 2 + 6, L, W, 9); ctx.fill();   // lágyabb vetett árnyék
+  ctx.fillStyle = '#0b0b0b';
+  for (const [x, y] of [[-L / 3, -W / 2 - 3], [L / 4, -W / 2 - 3], [-L / 3, W / 2 - 3], [L / 4, W / 2 - 3]]) { ctx.beginPath(); ctx.roundRect(x - 8, y, 16, 6, 2); ctx.fill(); }   // kerekek lekerekítve
   ctx.fillStyle = c.wrecked ? '#3a3a3a' : c.color[0];
   ctx.beginPath(); ctx.roundRect(-L / 2, -W / 2, L, W, 8); ctx.fill();
-  ctx.fillStyle = c.wrecked ? '#2a2a2a' : c.color[1]; ctx.fillRect(-L / 2 + 10, -W / 2 + 4, L - 26, W - 8);
+  if (!c.wrecked) {                                                                  // karosszéria-fény: felső él világosabb, alsó sötétebb (térhatás)
+    const g = ctx.createLinearGradient(0, -W / 2, 0, W / 2);
+    g.addColorStop(0, 'rgba(255,255,255,0.28)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.3)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-L / 2, -W / 2, L, W, 8); ctx.fill();
+  }
+  ctx.fillStyle = c.wrecked ? '#2a2a2a' : c.color[1]; ctx.beginPath(); ctx.roundRect(-L / 2 + 10, -W / 2 + 4, L - 26, W - 8, 5); ctx.fill();   // tető
   ctx.fillStyle = c.wrecked ? '#445' : '#7fb6d9';
   ctx.fillRect(L / 2 - 26, -W / 2 + 5, 10, W - 10);    // szélvédő
+  if (!c.wrecked) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(L / 2 - 26, -W / 2 + 5, 3, W - 10); }   // szélvédő csillanás
+  ctx.fillStyle = c.wrecked ? '#445' : '#6fa6c9';
   ctx.fillRect(-L / 2 + 8, -W / 2 + 6, 6, W - 12);     // hátsó ablak
   if (c === car && c.type !== 'bike' && !c.horse && !c.plane) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-L / 2 + 3, -W / 2 + 5, 3, W - 10); }   // csomagtartó-fedél vonala a saját autó hátulján
   ctx.fillStyle = c.wrecked ? '#333' : n > 0.2 ? '#fffbe0' : '#f5f0c8';
   ctx.fillRect(L / 2 - 4, -W / 2 + 3, 4, 7); ctx.fillRect(L / 2 - 4, W / 2 - 10, 4, 7);
+  if (!c.wrecked && n > 0.2) {                                                       // éjjel fényszóró-kúp
+    ctx.fillStyle = 'rgba(255,250,200,0.12)';
+    for (const sy of [-W / 2 + 6, W / 2 - 6]) { ctx.beginPath(); ctx.moveTo(L / 2, sy); ctx.lineTo(L / 2 + 46, sy - 12); ctx.lineTo(L / 2 + 46, sy + 12); ctx.closePath(); ctx.fill(); }
+  }
   ctx.fillStyle = c.braking && !c.wrecked ? '#ff3030' : '#801010';
   ctx.fillRect(-L / 2, -W / 2 + 3, 3, 7); ctx.fillRect(-L / 2, W / 2 - 10, 3, 7);
   if (c.nitroOn) {                                  // nitróláng a kipufogóból
@@ -5320,11 +5331,14 @@ function drawCar(c, n) {
 function drawPerson(x, y, angle, walk, shirt, head, gun, legs = '#2b2b4a', hat = null, pattern = null) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
   const swing = Math.sin(walk) * 6;
-  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(4, 4, 12, 14, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(5, 5, 13, 15, 0, 0, Math.PI * 2); ctx.fill();   // lágyabb árnyék
   ctx.fillStyle = legs;                                          // lábak
   ctx.fillRect(swing - 4, -7, 8, 5); ctx.fillRect(-swing - 4, 2, 8, 5);
   ctx.fillStyle = shirt;                                         // póló
   ctx.beginPath(); ctx.ellipse(0, 0, 8, 13, 0, 0, Math.PI * 2); ctx.fill();
+  if (!pattern) {                                                // enyhe térhatás: a törzs felső fele világosabb
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.ellipse(-1.5, -2, 5, 8, 0, 0, Math.PI * 2); ctx.fill();
+  }
   if (pattern === 'web') {                                       // hálóminta a ruhán: sugarak és körök
     ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 0.7;
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 8, Math.sin(a) * 13); ctx.stroke(); }
@@ -5336,6 +5350,7 @@ function drawPerson(x, y, angle, walk, shirt, head, gun, legs = '#2b2b4a', hat =
   if (gun) { ctx.fillStyle = '#222'; ctx.fillRect(2, 11, 14, 4); }  // pisztoly
   ctx.fillStyle = head;                                          // fej (haj)
   ctx.beginPath(); ctx.arc(1, 0, 7, 0, Math.PI * 2); ctx.fill();
+  if (!pattern) { ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.arc(-1, -2, 3, 0, Math.PI * 2); ctx.fill(); }   // fej fénypontja (gömbhatás)
   if (pattern === 'web') {                                       // maszk: háló és nagy fehér szemek előre
     ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 0.6;
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(1 + Math.cos(a) * 7, Math.sin(a) * 7); ctx.stroke(); }

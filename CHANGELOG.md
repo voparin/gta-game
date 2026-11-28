@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.46.1 – 2026-11-28
+- Szebb grafika: az autók karosszériája fénylik (felső él világos, alsó sötét), lágyabb árnyék és lekerekített kerekek, éjjel fényszóró-kúp; az emberek kaptak enyhe térhatást (fény a törzsön és a fejen).
+
 ## 0.46.0 – 2026-11-19
 - Új: az autóknak csomagtartója van. Kiszállva az autó hátuljánál E-vel nyitható. A boltban a 🧳 gombbal tárgyakat (csoki, elsősegély, benzin, bomba, sorsjegy) tehetsz bele, és később kiveheted – a tartalom az adott autóhoz kötve, a mentésben.
 
