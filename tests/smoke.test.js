@@ -41,7 +41,7 @@ eval(src + `
   set missions(v){missionsEnabled=v}, VERSION, sanitizeProgress, FUEL_PRICE, BUS, selectCar, race, racePosition, RACE_PRIZES,
   set races(v){racesEnabled=v}, busStopsIn, spawnCityBus, BUS_DWELL, STOP_SPACING, BUS_FARE, busSchedule, BUS_INTERVAL, nearestBusStop, canvas, dispatchBus, bank, LOAN_MIN, LOAN_MAX, LOAN_FEE, FACTORY_WAGE, WAGE_PERIOD, BOX_SIZE, BELT, bombs, bombInv, BOMB_FUSE, BOMB_RADIUS, BOMB_MAX, BOMB_REGEN, get taxi(){return taxi}, get taxiTrip(){return taxiTrip}, taxiMenu, TAXI_FARE, taxiDestinations, nearestStation, stationCache, STATION_CACHE_MAX, raiseWanted,
   get message(){return message}, parkingLot, lotsIn, RENT_PRICE, RENTAL_MODEL, HU_FLAG, rentedLots, donate, DONATE_MIN, DONATE_MAX, homelessSpot, housesIn, collideTest: o => collide(o),
-  get tornado(){return tornado}, set tornado(v){tornado=v}, spawnTornado, destroyedHouses, set tornadoes(v){tornadoEnabled=v}, TORNADO_CORE, TORNADO_CHASE, horsesIn, nearestHorse, usedHorses, droppedHorses, fish, spawnFishSchool, updateFish, FISH_COUNT, FISH_SCARE, sharks, spawnShark, updateSharks, hurtShark, playerSwimming, SHARK_BITE, SHARK_HP, SHARK_BOUNTY, SHARK_SIGHT, SHARK_COUNT, set sharksOn(v){sharksEnabled=v}, inSea, inWater, seaRadius, SEA_X, SEA_Y, SEA_R, openAccount, pvpShot, pvpBlast, pvpReceive, PVP_BOUNTY, onlinePlayers, help, HELP_PAGES, toggleHelp, helpKey, googleCredential, loadGoogle, gsi, GOOGLE_CLIENT_ID, saveProgress, chooseProgress, account, applyProfile, submitAccount, playAsGuest, logout, netSaveNow, netSendRaw, TOKEN_KEY, netSend, net, netConnect, netReceive, netState, updateNet, NET_SEND, TROLLEY_FARE, TROLLEY_OFFSET, TROLLEY_INTERVAL, trolleyRoad, trolleyStopsIn, nearestTrolleyStop, spawnTrolley, dispatchTrolley, trolleySchedule, WEAPONS, arsenal, cycleWeapon, fireWeapon, nukeDevices, callOwnPlane, curWeapon, NUKE_FUSE, MISSILE_MAX_RANGE, OWN_PLANE_CD, dropPhone, pickUpPhone, nearestDroppedPhone, crackText, DROPPED_PHONE_MAX, explode, phoneBack, openApp, phoneClick, snakeNew, snakeStep, snakeSteer, snakeFood, SNAKE_N, SNAKE_STEP, flappyNew, flappyFlap, flappyStep, FLAP_H, FLAP_GAP, FLAP_SPACE, FLAP_BIRD_X, PHONE_APPS, PHONE_VIDEOS, newsLog, addNews, newsLive, downtown, planeCrash, callArmy, ARMY_JOIN, ARMY_SIZE, ARMY_TANKS, ARMY_REINFORCE, ARMY_FOLLOW, RESPAWN_SHIELD, WAR_RESPAWN_DIST, WAR_RESPAWN_RANGE, PLANE_MISSILES, PLANE_ATOMS, ATOM_FALL, PLAYER_MISSILE_RANGE, PLANE_WEAPONS, cyclePlaneWeapon, dropWarMissiles, planes, bombers, airBombs, spawnParkedPlane, sendBomber, mountPlane, leavePlane, nearestPlane, PLANE_MIN, PLANE_MAX, PLANE_LAND, PLANE_AMMO, BOMBER_EVERY, AIRBOMB_FALL, AIRBOMB_RADIUS, phone, robiReply, openPhone, closePhone, sendPhone, tickPhone, norm, compass, PHONE_ITEMS, missiles, garrison, get occupation(){return occupation}, launchMissile, missileImpact, startOccupation, endOccupation, updateOccupation, MISSILE_EVERY, MISSILE_FLIGHT, MISSILE_RADIUS, MISSILE_HOUSES, OCCUPY_TIME, GARRISON, LIBERATE_BOUNTY, OCCUPY_RADIUS, callWar, WAR_REINFORCE, WAR_TANKS, TANK_HP, TANK_BOUNTY, TANK_RELOAD, TANK_REINFORCE, NUKE_WARN, NUKE_KILL, NUKE_RADIUS, NUKE_HOUSES, warShells, craters, get nukeFx(){return nukeFx}, set nukeFx(v){nukeFx=v}, nuke, spawnSoldier, callWar, get war(){return war}, soldiers, fallen, warClock, startWar, endWar, shell, killSoldier, set warsOn(v){warsEnabled=v}, WAR_FIRST, WAR_LIFE, WAR_SOLDIERS, SOLDIER_HP, SOLDIER_BOUNTY, WAR_GAP_MIN, indoor, pickErrand, houseService, updateIndoor, set errands(v){errandsEnabled=v}, AI_REFUEL_BELOW, AI_FUEL_FLOOR, AI_FUEL_USE, ERRAND_EVERY, ERRAND_TIMEOUT, stationsIn, trainPose, nextTrainIn, getTrain, trainsIn, railStopsIn, onPlatform, TRAIN_FARE, TRAIN_DWELL, TRAIN_PERIOD, STOP_SPACE, STOP_X0, RAIL_Y0, RAIL_SPACE, RAIL_GAP, TRAIN_LEN, PLATFORM, set trainShift(v){trainShift=v}, hpFraction, ESCAPE_SPOT, HORROR_KILLS, DEMO_HIT, DEMO_HP, MAX_DEMOS, aliens, alienClock, spawnAliens, shootAlien, set aliensOn(v){aliensEnabled=v}, ALIEN_INTERVAL, ALIEN_COUNT, ALIEN_SPEED, ALIEN_CHASE_TIME, ALIEN_BOUNTY, ABDUCT_TIME, MOON_TERM, CHEAT_MONEY, HORSE_CELL, HORSE_TROT, HORSE_GALLOP, skidMarks, doorOf, ROOM_W, ROOM_H, furnitureOf, destroyHouse, interactionPrompt, roomLayout, enterHouse, exitHouse,
+  get tornado(){return tornado}, set tornado(v){tornado=v}, spawnTornado, destroyedHouses, set tornadoes(v){tornadoEnabled=v}, TORNADO_CORE, TORNADO_CHASE, horsesIn, nearestHorse, usedHorses, droppedHorses, fish, spawnFishSchool, updateFish, FISH_COUNT, FISH_SCARE, sharks, spawnShark, updateSharks, hurtShark, playerSwimming, SHARK_BITE, SHARK_HP, SHARK_BOUNTY, SHARK_SIGHT, SHARK_COUNT, set sharksOn(v){sharksEnabled=v}, inSea, inWater, seaRadius, SEA_X, SEA_Y, SEA_R, boatsIn, nearestBoat, mountBoat, leaveBoat, droppedBoats, usedBoats, BOAT_MODEL, SWIM_TIME, SINK_TIME, drawBoat, respawn, wreckable, openAccount, pvpShot, pvpBlast, pvpReceive, PVP_BOUNTY, onlinePlayers, help, HELP_PAGES, toggleHelp, helpKey, googleCredential, loadGoogle, gsi, GOOGLE_CLIENT_ID, saveProgress, chooseProgress, account, applyProfile, submitAccount, playAsGuest, logout, netSaveNow, netSendRaw, TOKEN_KEY, netSend, net, netConnect, netReceive, netState, updateNet, NET_SEND, TROLLEY_FARE, TROLLEY_OFFSET, TROLLEY_INTERVAL, trolleyRoad, trolleyStopsIn, nearestTrolleyStop, spawnTrolley, dispatchTrolley, trolleySchedule, WEAPONS, arsenal, cycleWeapon, fireWeapon, nukeDevices, callOwnPlane, curWeapon, NUKE_FUSE, MISSILE_MAX_RANGE, OWN_PLANE_CD, dropPhone, pickUpPhone, nearestDroppedPhone, crackText, DROPPED_PHONE_MAX, explode, phoneBack, openApp, phoneClick, snakeNew, snakeStep, snakeSteer, snakeFood, SNAKE_N, SNAKE_STEP, flappyNew, flappyFlap, flappyStep, FLAP_H, FLAP_GAP, FLAP_SPACE, FLAP_BIRD_X, PHONE_APPS, PHONE_VIDEOS, newsLog, addNews, newsLive, downtown, planeCrash, callArmy, ARMY_JOIN, ARMY_SIZE, ARMY_TANKS, ARMY_REINFORCE, ARMY_FOLLOW, RESPAWN_SHIELD, WAR_RESPAWN_DIST, WAR_RESPAWN_RANGE, PLANE_MISSILES, PLANE_ATOMS, ATOM_FALL, PLAYER_MISSILE_RANGE, PLANE_WEAPONS, cyclePlaneWeapon, dropWarMissiles, planes, bombers, airBombs, spawnParkedPlane, sendBomber, mountPlane, leavePlane, nearestPlane, PLANE_MIN, PLANE_MAX, PLANE_LAND, PLANE_AMMO, BOMBER_EVERY, AIRBOMB_FALL, AIRBOMB_RADIUS, phone, robiReply, openPhone, closePhone, sendPhone, tickPhone, norm, compass, PHONE_ITEMS, missiles, garrison, get occupation(){return occupation}, launchMissile, missileImpact, startOccupation, endOccupation, updateOccupation, MISSILE_EVERY, MISSILE_FLIGHT, MISSILE_RADIUS, MISSILE_HOUSES, OCCUPY_TIME, GARRISON, LIBERATE_BOUNTY, OCCUPY_RADIUS, callWar, WAR_REINFORCE, WAR_TANKS, TANK_HP, TANK_BOUNTY, TANK_RELOAD, TANK_REINFORCE, NUKE_WARN, NUKE_KILL, NUKE_RADIUS, NUKE_HOUSES, warShells, craters, get nukeFx(){return nukeFx}, set nukeFx(v){nukeFx=v}, nuke, spawnSoldier, callWar, get war(){return war}, soldiers, fallen, warClock, startWar, endWar, shell, killSoldier, set warsOn(v){warsEnabled=v}, WAR_FIRST, WAR_LIFE, WAR_SOLDIERS, SOLDIER_HP, SOLDIER_BOUNTY, WAR_GAP_MIN, indoor, pickErrand, houseService, updateIndoor, set errands(v){errandsEnabled=v}, AI_REFUEL_BELOW, AI_FUEL_FLOOR, AI_FUEL_USE, ERRAND_EVERY, ERRAND_TIMEOUT, stationsIn, trainPose, nextTrainIn, getTrain, trainsIn, railStopsIn, onPlatform, TRAIN_FARE, TRAIN_DWELL, TRAIN_PERIOD, STOP_SPACE, STOP_X0, RAIL_Y0, RAIL_SPACE, RAIL_GAP, TRAIN_LEN, PLATFORM, set trainShift(v){trainShift=v}, hpFraction, ESCAPE_SPOT, HORROR_KILLS, DEMO_HIT, DEMO_HP, MAX_DEMOS, aliens, alienClock, spawnAliens, shootAlien, set aliensOn(v){aliensEnabled=v}, ALIEN_INTERVAL, ALIEN_COUNT, ALIEN_SPEED, ALIEN_CHASE_TIME, ALIEN_BOUNTY, ABDUCT_TIME, MOON_TERM, CHEAT_MONEY, HORSE_CELL, HORSE_TROT, HORSE_GALLOP, skidMarks, doorOf, ROOM_W, ROOM_H, furnitureOf, destroyHouse, interactionPrompt, roomLayout, enterHouse, exitHouse,
   get activeSkin(){return activeSkin}, buySkin, radio, makeSong, SCALES, BEER_PRICE, WINE_PRICE, DRUNK_DRIVE, drunkK, ownsSkin: i => progress.ownedSkins.includes(i), menu, SKINS, CAR_MODELS, ROAD_W, SIDEWALK_W, WALK_OFF, EDGE, spawnPedOnSidewalk,
   school, makeQuestion, TEACHER_HOME, SHOUT, WRONG_FINE, RUN_FINE, QUESTION_TIME, TAUNTS, answerQuestion, atBlackboard, LESSON_LEN, ANSWER_PAY, LESSON_BONUS, nearestAlex, talkToAlex, ALEX_LINES, selectCar, tv, TV_CHANNELS, atTv, RESTAURANT_ITEMS, MECHANIC_ITEMS, TUNE_MAX, TUNE_SPEED, PAINTS, shop, SHOP_ITEMS, buyItem, lotteryPrize, LOTTERY_PRIZE, atShopCounter, openShop, drawShop, trunk, trunkOf, trunkAdd, trunkTake, TRUNK_SLOTS, STORABLE, openTrunk, drawTrunk, atCarTrunk, carRear, drawCar, makeCar, collide, mapView, poisIn, worldToMap, mapToWorld, radarPois, PIN_MAX, get clock(){return clock} };`);
 
@@ -2061,6 +2061,65 @@ G.npcs.length = 0; G.aiCars.length = 0;
   check('a halak elúsznak a közelükben úszó játékos elől', G.fish.length > 0 && Math.hypot(f0.x - wx, f0.y - wy) > fd0 + 20);
   G.fish.length = 0; Object.assign(G.player, { x: G.C, y: G.C }); step(5);
   check('a szárazföldön nincsenek halak', G.fish.length === 0);
+  // --- hajó, autó-elsüllyedés, úszás-időkorlát (ADR-0051) ---
+  G.sharksOn = false; G.sharks.length = 0; G.fish.length = 0;
+  {
+    // hajó elhelyezése: part közeli víz (wx,wy nyílt víz; keresünk egy part menti pontot)
+    const bx = wx, by = wy;
+    check('(előkészítés) a hajó helye vízben van', G.inWater(bx, by));
+    G.droppedBoats.length = 0; G.droppedBoats.push({ id: 'dt', drop: true, x: bx, y: by, angle: 0 });
+    Object.assign(G.player, { x: bx + 40, y: by, inCar: false, inHouse: null, riding: null, dead: 0, health: 100, swimT: 0 });
+    Object.assign(G.car, { x: G.C - 20000, y: G.C, boat: false, horse: false });
+    const nb = G.nearestBoat();
+    check('a közeli hajót megtalálja', !!nb && nb.x === bx);
+    const ownColor = G.car.color;
+    G.mountBoat(nb);
+    check('hajóra szállva a car hajó lesz (car.boat)', G.car.boat === true && G.car.type === 'boat' && G.player.inCar);
+    check('a leszállt/mozgatott hajó eltűnik a droppedBoats-ból (megülted)', G.droppedBoats.length === 0);
+    // hajó a vízen gyors, szárazföldön alig
+    Object.assign(G.car, { x: bx, y: by, angle: 0, vx: 0, vy: 0 });
+    key('KeyW', true); step(90); key('KeyW', false); const vWater = Math.hypot(G.car.vx, G.car.vy);
+    Object.assign(G.car, { x: G.C, y: G.C, angle: 0, vx: 0, vy: 0 });
+    key('KeyW', true); step(90); key('KeyW', false); const vLand = Math.hypot(G.car.vx, G.car.vy);
+    check('a hajó a vízen gyors, a szárazföldön alig halad', vWater > 150 && vLand < vWater * 0.3);
+    // a hajó nem törik össze ütközéskor (nem wreckable)
+    check('a hajó nem igazi autó (nem törik össze)', G.wreckable(G.car) === false);
+    // kiszállás: a part felé (a tenger közepétől kifelé keres szárazföldet) – part közeli vízből
+    const shoreW = (() => { for (let a = 0; a < Math.PI * 2; a += 0.1) for (let r = G.SEA_R * 0.5; r < G.SEA_R * 1.3; r += 15) { const x = G.SEA_X + Math.cos(a) * r, y = G.SEA_Y + Math.sin(a) * r; if (G.inWater(x, y) && !G.inWater(G.SEA_X + Math.cos(a) * (r + 80), G.SEA_Y + Math.sin(a) * (r + 80))) return { x, y }; } return null; })();
+    Object.assign(G.car, { x: shoreW.x, y: shoreW.y, angle: 0, vx: 0, vy: 0 });
+    G.player.x = shoreW.x; G.player.y = shoreW.y;
+    press('KeyE');
+    check('a hajóról a part felé kiszállva a car visszaáll autóvá, a hajó marad, a játékos szárazföldön', !G.car.boat && G.car.type !== 'boat' && G.car.color === ownColor && G.droppedBoats.length === 1 && !G.inWater(G.player.x, G.player.y));
+    G.droppedBoats.length = 0;
+  }
+  // autó elsüllyed a mély vízben
+  {
+    const dx2 = wx, dy2 = wy;
+    check('(előkészítés) mély víz az elsüllyedéshez', G.inWater(dx2, dy2) && G.inSea(dx2, dy2, -120));
+    Object.assign(G.player, { x: dx2, y: dy2, inCar: true, dead: 0, health: 100 });
+    Object.assign(G.car, { x: dx2, y: dy2, angle: 0, vx: 0, vy: 0, wrecked: false, health: 6, boat: false, horse: false, rental: false, type: 'car', sinkT: 0 });
+    let sankAt = -1;
+    for (let i = 0; i < 60 * (Math.ceil(G.SINK_TIME) + 2) && sankAt < 0; i++) { step(1); if (G.car.wrecked) sankAt = i; Object.assign(G.car, { x: dx2, y: dy2 }); if (!G.player.inCar && !G.player.dead) Object.assign(G.player, { x: dx2, y: dy2 }); }
+    check('a mély vízbe hajtott autó elsüllyed (roncs lesz) pár másodperc alatt', G.car.wrecked === true && sankAt > 30);
+    check('elsüllyedéskor a játékos kiúszik (nincs az autóban)', !G.player.inCar);
+  }
+  // úszás-időkorlát: a vízben fogy a levegő, lejártakor elfullad
+  {
+    Object.assign(G.player, { x: wx, y: wy, inCar: false, inHouse: null, riding: null, dead: 0, health: 100, swimT: G.SWIM_TIME - 1 });
+    Object.assign(G.car, { x: G.C - 20000, y: G.C, boat: false, horse: false, wrecked: false });
+    let drowned = false;
+    for (let i = 0; i < 60 * 3 && !drowned; i++) { step(1); if (G.player.dead) drowned = true; else Object.assign(G.player, { x: wx, y: wy }); }
+    check('az úszás-időkorlát lejártakor a játékos elfullad', drowned);
+    // a parton a swimT visszatöltődik
+    G.respawn(true); Object.assign(G.player, { x: G.C, y: G.C, swimT: 50, inCar: false, dead: 0, health: 100 });
+    step(30);
+    check('a parton a levegő (swimT) visszatöltődik', G.player.swimT < 50);
+  }
+  // boatsIn: csak vízben ad hajót
+  check('a hajók csak a vízben jelennek meg (a szárazföld belsejében nincs)', G.boatsIn(G.C - 2000, G.C - 2000, G.C + 2000, G.C + 2000).length === 0);
+  check('a tenger partja mentén van hajó', G.boatsIn(G.SEA_X - 9000, G.SEA_Y - 9000, G.SEA_X + 9000, G.SEA_Y + 9000).length > 0);
+  G.sharks.length = 0; G.fish.length = 0; G.droppedBoats.length = 0; G.usedBoats.clear();
+  Object.assign(G.player, { x: G.C, y: G.C, inCar: false, dead: 0, health: 100, swimT: 0 }); Object.assign(G.car, { x: G.C + 100, y: G.C, boat: false, horse: false, wrecked: false, type: 'car' });
   // háború a part közelében: a csatatér a szárazföldön
   let wet = 0; G.warsOn = true;
   for (let i = 0; i < 12; i++) { Object.assign(G.player, { x: G.SEA_X, y: G.SEA_Y - G.SEA_R + 200 }); G.callWar(); if (G.war && G.inSea(G.war.x, G.war.y)) wet++; G.endWar('x'); }

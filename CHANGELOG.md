@@ -5,6 +5,11 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.48.0 – 2026-11-28
+- Hajók a tengeren: a partnál E-vel felszállhatsz, és a vízen gyorsan hajózhatsz (ingyen). A parton E-vel szállsz ki.
+- Ha autóval a mély tengerbe hajtasz, az autó elsüllyed (roncs lesz), a játékos pedig kiúszik.
+- Úszás-időkorlát: a vízben kb. 2,5 percig bírsz (a HUD-on egy csík fogy), utána elfulladsz és a parton újraéledsz.
+
 ## 0.47.0 – 2026-11-28
 - Ütközéskor az autó azonnal összetörik: bármelyik autó (a tiéd és az AI-é is) roncs lesz, ha nekiütközik valaminek (a lassú súrlódás nem). A roncs a szokásos módon viselkedik.
 
