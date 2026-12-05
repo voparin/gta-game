@@ -35,6 +35,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 eval(src + `
 ;global.G = { player, car, aiCars, npcs, bullets, storm, skidMarks, smoke, CHUNK, C, ROAD_SPACING, chunksIn, stationsIn, nearestStation, obstacleAt,
   getChunk, chunkCache, onRoad, nearestRoad, spawnNpc, spawnAiCar, damageCar, damagePlayer, nightAmount,
+  nearestAiCar, stealCar, punch, PUNCH_REACH, toggleCar, killNpc,
   get time(){return time}, set time(v){time=v}, get timeScale(){return timeScale},
   set spawn(v){spawnEnabled=v}, set police(v){policeEnabled=v}, wanted, clearWanted,
   SPEED_LIMIT, KMH, START_X, START_Y, progress, mission, drift, stationFor, nearPump, earn, levelOf,
@@ -2663,7 +2664,8 @@ G.npcs.length = 0; G.aiCars.length = 0;
   reset();
   G.callWar(); step(3);
   check('a háború kezdetén mindkét sereg mögött egy leparkolt bombázó áll', G.planes.filter(p => p.side === 'A').length >= 1 && G.planes.filter(p => p.side === 'B').length >= 1);
-  const pl = G.planes[0]; Object.assign(G.player, { x: pl.x + 40, y: pl.y });
+  const pl = G.planes[0]; G.aiCars.length = 0; G.npcs.length = 0;   // semmi ne előzze meg a gép feliratát
+  Object.assign(pl, { x: home.x, y: home.y }); Object.assign(G.player, { x: pl.x + 40, y: pl.y, inCar: false });
   check('a gép mellett kiírja: felszállás a bombázóra', /bombázóra/.test(G.interactionPrompt().text));
   const carBefore = { x: G.car.x, y: G.car.y, type: G.car.type };
   press('KeyE');
@@ -3243,6 +3245,43 @@ check('nincs kitöltetlen ADR (a minta szövegével)', adrFiles.every(f => {
   const t = fs.readFileSync(path.join(adrDir, f), 'utf8');
   return !/ADR-NNNN|ÉÉÉÉ-HH-NN|<rövid cím|^- <alternatíva>/m.test(t);
 }));
+
+// --- autólopás + közelharc (ADR-0052) – a fájl végén, hogy a rand()-folyamot ne tolja el a korábbi determinisztikus teszteknél ---
+{
+  G.spawn = false; G.police = false; G.aiCars.length = 0; G.npcs.length = 0; G.clearWanted();
+  Object.assign(G.player, { x: 10500, y: G.C - 300, inCar: false, dead: 0, health: 100, inHouse: null, riding: null });
+  G.selectCar(0); Object.assign(G.car, { x: G.C - 20000, y: G.C, vx: 0, vy: 0, boat: false, horse: false, plane: false, wrecked: false });
+  const victim = G.spawnAiCar('h', 1, G.C, 10520); Object.assign(victim, { x: 10520, y: G.C - 300, vx: 0, vy: 0, color: ['#123456', '#0a1a2a'], fuel: 42, wrecked: false });
+  check('a közeli idegen autót megtalálja a lopáshoz', G.nearestAiCar() === victim);
+  Object.assign(G.player, { x: 10900, y: G.C - 300 });
+  check('messzi idegen autót nem lehet lopni', !G.nearestAiCar());
+  victim.wrecked = true; Object.assign(G.player, { x: 10520, y: G.C - 300 });
+  check('roncs autót nem lehet lopni', !G.nearestAiCar());
+  victim.wrecked = false;
+  const npc0 = G.npcs.length, w0 = G.wanted.level;
+  G.car.health = 1;                                   // a saját autó sérült volt – a lopott mégis legyen ép
+  G.stealCar(victim);
+  check('autólopás: a car átveszi a lopott autót (szín, rental), a sofőr kiugrik, nincs körözés', G.car.color[0] === '#123456' && G.car.rental === true && G.player.inCar && !G.aiCars.includes(victim) && G.npcs.length === npc0 + 1 && G.npcs[G.npcs.length - 1].flee > 0 && G.wanted.level === w0);
+  check('a lopott autó ép (nem örökli a régi autó sérülését)', G.car.health === victim.health && !G.car.wrecked);
+  // a saját autó mellett az E a beszállás, nem lopás
+  G.aiCars.length = 0; G.npcs.length = 0;
+  Object.assign(G.player, { x: G.C, y: G.C, inCar: false }); G.selectCar(0); Object.assign(G.car, { x: G.C, y: G.C, vx: 0, vy: 0 });
+  const other = G.spawnAiCar('h', 1, G.C, G.C + 40); Object.assign(other, { x: G.C + 20, y: G.C, vx: 0, vy: 0 });
+  G.toggleCar();
+  check('a saját autó mellett az E a beszállás (nem lopás)', G.player.inCar && G.aiCars.includes(other));
+  // közelharc: ütés (C)
+  G.aiCars.length = 0; G.npcs.length = 0;
+  Object.assign(G.player, { x: G.C, y: G.C, angle: 0, inCar: false, inHouse: null, riding: null, dead: 0, health: 100, punchT: 0 });   // előre (+x) néz
+  const front = G.spawnNpc('ped', G.C + 25, G.C), back = G.spawnNpc('ped', G.C - 25, G.C), far = G.spawnNpc('ped', G.C + 300, G.C);
+  const k0 = G.player.kills;
+  G.punch();
+  check('ütés: az előtted lévő gyalogost leüti, a mögötted lévőt és a távolit nem', front.dead > 0 && !back.dead && !far.dead && G.player.kills === k0 + 1);
+  check('ütés után rögtön nem lehet újra ütni (újratöltés)', G.player.punchT > 0 && (G.punch(), !back.dead));
+  G.player.punchT = 0; G.player.inCar = true;
+  const b2 = G.spawnNpc('ped', G.C + 25, G.C); G.punch();
+  check('autóban nem lehet ütni', !b2.dead);
+  G.player.inCar = false;
+}
 
 console.log(failed ? `\n${failed} teszt elbukott` : '\nMinden teszt sikeres');
 process.exit(failed ? 1 : 0);

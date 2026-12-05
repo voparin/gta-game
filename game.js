@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.48.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.49.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -73,6 +73,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyO' && !e.repeat) dropPhone();
   if (e.code === 'KeyV' && !e.repeat && player.inCar && car.plane && controllable()) cyclePlaneWeapon();
   if (e.code === 'KeyG') cycleWeapon(1);
+  if (e.code === 'KeyC' && !e.repeat) punch();                                       // közelharc: ütés
   if (e.code === 'KeyJ') callOwnPlane();
   if (e.code === 'KeyR' && player.inHouse) startRadio();                            // következő szám
   if (e.code === 'Space' && player.inHouse && player.inHouse.factory) factoryAction();
@@ -1616,6 +1617,30 @@ function rentCar(lot) {
   return true;
 }
 
+// ===== Autólopás (ADR-0052): gyalog egy AI autóhoz menve E – kirántod a sofőrt, beülsz; az autó a tiéd lesz (mint a bérautó) =====
+const STEAL_REACH = 34;                             // ilyen közel kell állni a karosszériához
+function nearestAiCar() {
+  if (player.inCar) return null;
+  return aiCars.find(c => !c.wrecked && !c.boat && !c.horse && !c.plane && dist(player, c) < c.r + STEAL_REACH);
+}
+function stealCar(c) {
+  if (!car.rental) car.ownFuel = car.fuel;          // a saját autó benzinje: visszajár, ha később visszaülsz rá
+  const i = aiCars.indexOf(c); if (i >= 0) aiCars.splice(i, 1);   // a lopott autó kikerül a forgalomból
+  // a car felveszi a lopott autó kinézetét és paramétereit (nincs CAR_MODELS-index → nem a megvett autóid egyike)
+  Object.assign(car, {
+    color: c.color, len: c.len, wid: c.wid, r: c.r, type: c.type || 'car',
+    accel: c.accel, maxRoad: c.maxRoad, maxSand: c.maxSand, sandDrag: c.sandDrag, fuelUse: c.fuelUse ?? 1,
+    x: c.x, y: c.y, angle: c.angle, vx: c.vx, vy: c.vy, fuel: c.fuel,
+    health: c.health, maxHealth: c.maxHealth, sinkT: 0,
+    rental: true, horse: false, plane: false, boat: false, nitroCfg: null, nitro: 0, tune: 0, wrecked: false, lastWheels: null,
+  });
+  // a sofőr gyalogosként kiugrik és menekül
+  const d = spawnNpc('ped', c.x + Math.sin(c.angle) * 40, c.y - Math.cos(c.angle) * 40);
+  Object.assign(d, { flee: 5, fx: car.x, fy: car.y });
+  player.inCar = true;
+  popup('🚗 Elloptad az autót! (a sajátod az Esc menüből jön vissza)', '#ffd23a');
+}
+
 // Homok textúra
 const sandTile = document.createElement('canvas');
 sandTile.width = sandTile.height = 256;
@@ -1790,7 +1815,7 @@ function applyCarModel(c, m) {
 }
 
 const player = { x: START_X, y: START_Y, angle: 0, r: 12, inCar: false, walk: 0,
-  health: 100, dead: 0, arrested: 0, cooldown: 0, kills: 0, lastHit: -99, swimT: 0 };
+  health: 100, dead: 0, arrested: 0, cooldown: 0, kills: 0, lastHit: -99, swimT: 0, punchT: 0 };
 const car = makeCar(START_X + 100, START_Y - 50, 0, ['#d42020', '#a31515']);
 applyCarModel(car, CAR_MODELS[menu.carModel]);
 car.fuel = 100;          // benzin %
@@ -1944,6 +1969,7 @@ function interactionPrompt() {
   if (nearestHomeless()) return { text: `🤲 E: adományozás ($${DONATE_MIN}–$${DONATE_MAX})`, color: '#7f7' };
   { const ts = nearestTrolleyStop(player.x, player.y); if (ts && Math.hypot(ts.x - player.x, ts.y - player.y) < 160) return { text: `🚎 Trolimegálló – a trolibusz 40 mp-enként jár, a következő ~${Math.ceil(nextTrolleyIn())} mp múlva (jegy $${TROLLEY_FARE})`, color: '#ff8a8a' }; }
   if (ns && Math.hypot(ns.x - player.x, ns.y - player.y) < 160) return { text: `🚌 Buszmegálló – a busz percenként jár, a következő ~${Math.ceil(nextBusIn())} mp múlva`, color: '#f28c1e' };
+  if (nearestAiCar()) return { text: '🚗 E: autólopás (kirántod a sofőrt)', color: '#ffd23a' };   // a toggleCar-ban is ez az utolsó lehetőség
   return null;
 }
 
@@ -2010,6 +2036,9 @@ function toggleCar() {
     openTrunk();                                      // az autó hátuljánál gyalog: csomagtartó
   } else if (dist(player, car) < 75) {
     player.inCar = true;
+  } else {
+    const steal = nearestAiCar();                     // idegen autó mellett: autólopás
+    if (steal) stealCar(steal);
   }
 }
 
@@ -2273,6 +2302,7 @@ function windX() { return Math.cos(storm.angle) * storm.level; }
 function windY() { return Math.sin(storm.angle) * storm.level; }
 
 function updatePlayer(dt) {
+  if (player.punchT > 0) player.punchT = Math.max(0, player.punchT - dt);   // ütés újratöltése
   let mx = 0, my = 0;
   if (keys.KeyW || keys.ArrowUp) my -= 1;
   if (keys.KeyS || keys.ArrowDown) my += 1;
@@ -2555,6 +2585,23 @@ function killNpc(p, byPlayer) {
   alertPeds(p.x, p.y);
 }
 
+// ===== Közelharc (ADR-0052): C – ütés; a játékos előtt lévő gyalogost leüti (fegyver nélkül is) =====
+const PUNCH_REACH = 40, PUNCH_CD = 0.35;
+function punch() {
+  if (!controllable() || player.inCar || player.inHouse || player.riding || (player.punchT || 0) > 0) return;
+  player.punchT = PUNCH_CD;
+  const fx = Math.cos(player.angle), fy = Math.sin(player.angle);                   // az ütés a nézés irányába hat
+  let best = null, bestD = PUNCH_REACH;
+  for (const p of npcs) {
+    if (p.dead) continue;
+    const dx = p.x - player.x, dy = p.y - player.y, d = Math.hypot(dx, dy);
+    if (d > PUNCH_REACH || d < 0.001) continue;
+    if ((dx / d) * fx + (dy / d) * fy < 0.3) continue;                              // csak az előtted lévőt (nem a hátad mögött)
+    if (d < bestD) { best = p; bestD = d; }
+  }
+  if (best) killNpc(best, true);
+}
+
 function damagePlayer(n) {
   if (player.dead) return;
   if (clock < (player.shieldUntil || 0)) return;                 // újraéledés utáni rövid védelem a harcmezőn
@@ -2764,7 +2811,7 @@ function respawn(fromDeath = false) {
   const dx = player.x, dy = player.y;
   // háborúban meghalva ott éledsz újra, a csatatér szélén (3 mp védelemmel); atombomba-figyelmeztetés alatt, vagy ha messze haltál meg, a kezdőhelyen
   const inWar = fromDeath && war && !war.nukeArmed && Math.hypot(dx - war.x, dy - war.y) < WAR_RESPAWN_RANGE;
-  Object.assign(player, { x: START_X, y: START_Y, angle: 0, inCar: false, riding: null, inHouse: null, health: 100, dead: 0, arrested: 0, drunk: 0, passedOut: 0, abduct: null, moon: null, swimT: 0 });
+  Object.assign(player, { x: START_X, y: START_Y, angle: 0, inCar: false, riding: null, inHouse: null, health: 100, dead: 0, arrested: 0, drunk: 0, passedOut: 0, abduct: null, moon: null, swimT: 0, punchT: 0 });
   taxiTrip = null; if (taxi) { const i = aiCars.indexOf(taxi); if (i >= 0) aiCars.splice(i, 1); taxi = null; }
   leaveHorse(false);                                 // meghalt lovaglás közben: az autója visszakerül
   leavePlane(false);                                 // repülés közben: a gép lezuhan, az autó visszakerül
@@ -5795,6 +5842,7 @@ const HELP_PAGES = [
     ['Shift', 'futás (gyalog)'],
     ['Space', 'kézifék – a drift pénzt hoz (kombó)'],
     ['E', 'autóba ülés / kiszállás, ajtó, ló, busz, vonat, taxi, pult – a képernyő alján kiírja, mit tehetsz'],
+    ['Autólopás', 'gyalog egy idegen autó mellett E: kirántod a sofőrt és elhajtasz (a sajátod az Esc menüből jön vissza)'],
     ['Csomagtartó', 'kiszállva az autó hátuljánál E: a csomagtartó (a boltban vett tárgyak és a bomba ide is rakhatók, később kiveheted)'],
     ['Esc', 'menü: autó- és szkinválasztás, vásárlás, L: be- / kijelentkezés'],
     ['M', 'térkép (kattintással jelölő pont; házban az M a rádió)'],
@@ -5806,6 +5854,7 @@ const HELP_PAGES = [
   ] },
   { title: '🔫 Harc és fegyverek', lines: [
     ['Bal klikk / F', 'lövés'],
+    ['C', 'ütés (közelharc) – fegyver nélkül, gyalog'],
     ['G / görgő', 'fegyverváltás: pisztoly, sörétes, gépfegyver, rakétavető (10), ballisztikus rakéta (3), atombomba (1)'],
     ['B', 'bomba lerakása (max 5, idővel pótlódik); repülőből: bombázás'],
     ['J', 'saját bombázó hívása (30 mp várakozás)'],
@@ -6408,7 +6457,13 @@ function render() {
   }
   const sk = SKINS[activeSkin];
   if (player.dead) drawCorpse(player.x, player.y, player.angle, sk.shirt, sk.head);
-  else if (!player.inCar && !player.riding && !player.inHouse && !player.abduct) drawPerson(player.x, player.y, player.angle, player.walk, sk.shirt, sk.head, true, sk.legs, sk.hat, sk.pattern);
+  else if (!player.inCar && !player.riding && !player.inHouse && !player.abduct) {
+    drawPerson(player.x, player.y, player.angle, player.walk, sk.shirt, sk.head, true, sk.legs, sk.hat, sk.pattern);
+    if (player.punchT > 0) {                          // ütés: ököl előre nyúlik
+      const r = 14 + (PUNCH_CD - player.punchT) / PUNCH_CD * 18;
+      ctx.fillStyle = '#e0b088'; ctx.beginPath(); ctx.arc(player.x + Math.cos(player.angle) * r, player.y + Math.sin(player.angle) * r, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   if (!player.inCar && !player.dead && !player.inHouse && !player.riding && inWater(player.x, player.y)) {   // úszik: hullámgyűrű körülötte
     ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(player.x, player.y, 16 + 3 * Math.sin(clock * 6), 0, Math.PI * 2); ctx.stroke();
   }
