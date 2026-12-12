@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.50.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.51.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -1756,6 +1756,16 @@ const CAR_MODELS = [
   { name: 'Barna dzsip', color: ['#8a6a3a', '#6a4e28'], len: 78, wid: 42, accel: 380, maxRoad: 520, maxSand: 500, sandDrag: 0.25, fuelUse: 1.4, price: 3500, desc: 'a sivatag királya' },
   { name: 'Arany autó', type: 'gold', color: ['#f2c440', '#c8961a'], len: 74, wid: 36, accel: 450, maxRoad: 650, maxSand: 380, sandDrag: 0.9, fuelUse: 1, price: 20000, desc: 'csillogó színarany' },
   { name: 'Bicikli', type: 'bike', color: ['#e03030', '#222'], len: 40, wid: 14, accel: 260, maxRoad: 150, maxSand: 90, sandDrag: 1.2, fuelUse: 0, price: 100, desc: 'nem kell bele benzin' },
+  // ÚJ autók – CSAK a lista végére (ADR-0053 / append-only); a meglévők sorrendje nem változhat
+  { name: 'Piros kabrió', color: ['#e02040', '#9a1428'], len: 70, wid: 34, accel: 500, maxRoad: 720, maxSand: 330, sandDrag: 1.1, fuelUse: 1.5, price: 6000, desc: 'gyors és laza' },
+  { name: 'Türkiz sportkocsi', color: ['#20c8c8', '#108a8a'], len: 70, wid: 34, accel: 520, maxRoad: 740, maxSand: 330, sandDrag: 1.1, fuelUse: 1.6, price: 7000, desc: 'nagyon gyors aszfalton' },
+  { name: 'Lila terepjáró', color: ['#8a3ad0', '#5a1f8a'], len: 82, wid: 42, accel: 360, maxRoad: 520, maxSand: 480, sandDrag: 0.3, fuelUse: 1.3, price: 4500, desc: 'homokban is otthonos' },
+  { name: 'Fehér furgon', color: ['#f0f0f0', '#c0c0c0'], len: 96, wid: 44, accel: 300, maxRoad: 490, maxSand: 380, sandDrag: 0.6, fuelUse: 1.2, price: 1800, desc: 'nagy csomagtér' },
+  { name: 'Ezüst limuzin', type: 'limo', color: ['#cfd3d6', '#9aa0a6'], len: 114, wid: 38, accel: 350, maxRoad: 580, maxSand: 280, sandDrag: 1, fuelUse: 1.5, price: 9000, desc: 'elegáns és hosszú' },
+  { name: 'Zöld versenyautó', type: 'racecar', color: ['#17a01f', '#0e6a14'], len: 76, wid: 34, accel: 610, maxRoad: 810, maxSand: 300, sandDrag: 1.3, fuelUse: 2.2, price: 15000, desc: 'pályára termett' },
+  { name: 'Kék nitróautó', type: 'nitro', color: ['#1f6fd0', '#10406a'], len: 74, wid: 36, accel: 420, maxRoad: 580, maxSand: 340, sandDrag: 0.9, fuelUse: 1.3, price: 9000,
+    nitro: { max: 800, accel: 680, burn: 25, regen: 8 }, desc: 'nitróval (Shift / N) nagyon gyors' },
+  { name: 'Platina autó', type: 'gold', color: ['#dfe4ea', '#aab2bd'], len: 74, wid: 36, accel: 470, maxRoad: 680, maxSand: 380, sandDrag: 0.9, fuelUse: 1, price: 30000, desc: 'csillogó platina – a legdrágább' },
 ];
 // FONTOS: a mentés sorszám szerint tárolja az autókat (progress.owned, activeCar), ezért új autót CSAK a lista
 // VÉGÉRE szabad felvenni, a meglévők sorrendje nem változhat. Ugyanez igaz a SKINS listára.

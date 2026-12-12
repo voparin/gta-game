@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.51.0 – 2026-12-12
+- 8 új autó a szalonban (és az Esc menüben): piros kabrió, türkiz sportkocsi, lila terepjáró, fehér furgon, ezüst limuzin, zöld versenyautó, kék nitróautó, platina autó. Így már 24-féle jármű közül választhatsz.
+
 ## 0.50.0 – 2026-12-12
 - Autószalonok az út szélén: egy telepnél E-vel megnyílik a vevő-ablak, ahol bármelyik autót megveheted és rögtön beülhetsz (az Esc menüben is lehet venni, ez most a pályán is).
 

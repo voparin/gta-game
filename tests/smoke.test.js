@@ -965,9 +965,11 @@ G.npcs.length = 0; G.aiCars.length = 0;
 // --- kódátnézés (v0.13.0): a mentés sorszám szerint tárol ---
 {
   const carOrder = ['Piros sportkocsi', 'Fekete terepjáró', 'Sárga taxi', 'Kék rakétaautó', 'Zöld pickup', 'Zöld busz', 'Nitró Villám',
-    'Fehér limuzin', 'Narancs sportkocsi', 'Rózsaszín kisautó', 'Szürke furgon', 'Mentőautó', 'Fekete versenyautó', 'Barna dzsip', 'Arany autó', 'Bicikli'];
+    'Fehér limuzin', 'Narancs sportkocsi', 'Rózsaszín kisautó', 'Szürke furgon', 'Mentőautó', 'Fekete versenyautó', 'Barna dzsip', 'Arany autó', 'Bicikli',
+    'Piros kabrió', 'Türkiz sportkocsi', 'Lila terepjáró', 'Fehér furgon', 'Ezüst limuzin', 'Zöld versenyautó', 'Kék nitróautó', 'Platina autó'];
   const skinOrder = ['Klasszikus', 'Cowboy', 'Sivatagi katona', 'Rózsaszín párduc', 'Ninja', 'Turista', 'Pókhős', 'Peppa malac', 'Alex', 'Rendőr', 'Szakács', 'Focista', 'Bohóc', 'Űrhajós', 'Kalóz', 'Zombi'];
   check('a meglévő autók sorrendje nem változott (új autó csak a végére kerülhet)', carOrder.every((n, i) => G.CAR_MODELS[i] && G.CAR_MODELS[i].name === n));
+  check('az autólista a rögzített sorrendet követi, nincs benne extra elem', G.CAR_MODELS.length === carOrder.length);
   check('a meglévő szkinek sorrendje nem változott (új szkin csak a végére kerülhet)', skinOrder.every((n, i) => G.SKINS[i] && G.SKINS[i].name === n));
   const old = G.sanitizeProgress({ money: 0, owned: [0, 5], activeCar: 5 });   // egy v0.12-es mentés, a busszal
   const ni = G.CAR_MODELS.findIndex(m => m.name === 'Nitró Villám');
@@ -1759,9 +1761,11 @@ G.npcs.length = 0; G.aiCars.length = 0;
 
 // --- új autók, bicikli, szkinek ---
 {
-  const newCars = G.CAR_MODELS.slice(7);
+  const newCars = G.CAR_MODELS.slice(7, 16);           // a 0.17–0.19 körüli köteg (a biciklivel bezárólag)
   check('8 új autó és egy bicikli van', newCars.length === 9 && newCars.filter(m => m.type !== 'bike').length === 8 && newCars.some(m => m.type === 'bike'));
-  check('az új autók megvehetők (mindnek van ára és leírása)', newCars.every(m => m.price > 0 && m.desc && m.maxRoad > 0 && m.accel > 0));
+  const dealerCars = G.CAR_MODELS.slice(16);           // a 0.50-es szalon-köteg (+8 autó)
+  check('a szalon-köteg 8 új, megvehető autó', dealerCars.length === 8 && dealerCars.every(m => m.type !== 'bike' && m.price > 0 && m.desc && m.maxRoad > 0 && m.accel > 0));
+  check('az új autók megvehetők (mindnek van ára és leírása)', G.CAR_MODELS.slice(7).every(m => m.price > 0 && m.desc && m.maxRoad > 0 && m.accel > 0));
   check('8 új szkin van, mind ingyenes', G.SKINS.length === 16 && G.SKINS.slice(8).every((k, i) => !k.price && G.ownsSkin(8 + i)));
   const bi = G.CAR_MODELS.findIndex(m => m.type === 'bike');
   const prevCar = G.progress.activeCar;
