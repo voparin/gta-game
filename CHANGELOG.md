@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.50.0 – 2026-12-12
+- Autószalonok az út szélén: egy telepnél E-vel megnyílik a vevő-ablak, ahol bármelyik autót megveheted és rögtön beülhetsz (az Esc menüben is lehet venni, ez most a pályán is).
+
 ## 0.49.0 – 2026-12-05
 - Autólopás: gyalog egy idegen autó mellett E-vel kirántod a sofőrt (gyalog menekül) és elhajtasz – az autó a tiéd lesz (a sajátod az Esc menüből jön vissza). Nincs rendőrségi következmény.
 - Közelharc: C gombbal ütés – fegyver nélkül, gyalog is leütheted az előtted lévő embert.

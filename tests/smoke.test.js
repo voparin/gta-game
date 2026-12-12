@@ -35,6 +35,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 eval(src + `
 ;global.G = { player, car, aiCars, npcs, bullets, storm, skidMarks, smoke, CHUNK, C, ROAD_SPACING, chunksIn, stationsIn, nearestStation, obstacleAt,
   getChunk, chunkCache, onRoad, nearestRoad, spawnNpc, spawnAiCar, damageCar, damagePlayer, nightAmount,
+  dealersIn, nearestDealer, openDealer, dealer, drawDealer, dealerClick, buyCar, owns, insideLot,
   nearestAiCar, stealCar, punch, PUNCH_REACH, toggleCar, killNpc,
   get time(){return time}, set time(v){time=v}, get timeScale(){return timeScale},
   set spawn(v){spawnEnabled=v}, set police(v){policeEnabled=v}, wanted, clearWanted,
@@ -3281,6 +3282,34 @@ check('nincs kitöltetlen ADR (a minta szövegével)', adrFiles.every(f => {
   const b2 = G.spawnNpc('ped', G.C + 25, G.C); G.punch();
   check('autóban nem lehet ütni', !b2.dead);
   G.player.inCar = false;
+}
+
+// --- autószalonok (ADR-0053) – a fájl végén, hogy a rand()-folyamot ne tolja el ---
+{
+  G.spawn = false; G.aiCars.length = 0; G.npcs.length = 0;
+  const box = [G.C - 15000, G.C - 15000, G.C + 15000, G.C + 15000];
+  const deals = G.dealersIn(...box);
+  check('vannak autószalonok az út szélén', deals.length > 0);
+  check('az autószalon nincs a tengerben', deals.every(d => !G.inSea(d.x, d.y)));
+  const d = deals[0];
+  Object.assign(G.player, { x: d.door.x, y: d.door.y, inCar: false, dead: 0, health: 100, inHouse: null, riding: null });
+  check('a szalon ajtajánál a nearestDealer megtalálja', G.nearestDealer() && G.nearestDealer().key === d.key);
+  Object.assign(G.player, { x: d.door.x + 400, y: d.door.y });
+  check('messziről nem éri el a szalont', !G.nearestDealer());
+  // vásárlás a szalonból
+  Object.assign(G.player, { x: d.door.x, y: d.door.y }); G.selectCar(0);
+  const buyIdx = 1;                                   // a terepjáró (ára > 0)
+  if (G.owns(buyIdx)) G.progress.owned.splice(G.progress.owned.indexOf(buyIdx), 1);
+  G.progress.money = G.CAR_MODELS[buyIdx].price + 100;
+  G.openDealer(); check('E-re megnyílik a szalon-ablak', G.dealer.open);
+  G.drawDealer(900, 700); check('a szalon-ablak kirajzolása nem hibázik', true);
+  const m0 = G.progress.money;
+  G.dealer.sel = buyIdx; const bought = G.buyCar(buyIdx);
+  check('a szalonban megveheted az autót (pénz levonódik, a sajátod lesz)', bought && G.owns(buyIdx) && G.progress.money === m0 - G.CAR_MODELS[buyIdx].price);
+  // pénz nélkül nem megy
+  const expensive = G.CAR_MODELS.findIndex((m, i) => !G.owns(i) && m.price > 0);
+  if (expensive >= 0) { G.progress.money = 0; check('pénz nélkül a szalonban sem lehet venni', !G.buyCar(expensive) && !G.owns(expensive)); }
+  G.dealer.open = false; G.spawn = true;
 }
 
 console.log(failed ? `\n${failed} teszt elbukott` : '\nMinden teszt sikeres');

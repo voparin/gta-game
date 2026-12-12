@@ -57,3 +57,4 @@ Itt van naplózva minden architekturális döntés: mit, miért és milyen alter
 | [0050](0050-csomagtarto-targy-leltar-az-autokban.md) | Csomagtartó: tárgy-leltár az autókban (modellindexhez kötve, a mentésben) | Elfogadva | 2026-11-19 |
 | [0051](0051-hajok-auto-sullyedes-uszas-idokorlat.md) | Hajók, autó elsüllyedése a mély vízben, úszás-időkorlát | Elfogadva | 2026-11-28 |
 | [0052](0052-autolopas-es-kozelharc.md) | Autólopás (sofőr kirántása) és közelharc (ütés, C) | Elfogadva | 2026-12-05 |
+| [0053](0053-autoszalonok-es-autovalasztek.md) | Autószalonok az út szélén (E: autóvásárlás), autólista append-only bővítése | Elfogadva | 2026-12-12 |

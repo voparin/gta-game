@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.49.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.50.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -51,6 +51,7 @@ window.addEventListener('keydown', e => {
   if (donate.open) { if (!e.repeat) donateKey(e.code); return; }
   if (bank.open) { if (!e.repeat) bankKey(e.code); return; }
   if (shop.open) { if (!e.repeat) shopKey(e.code); return; }
+  if (dealer.open) { if (!e.repeat) dealerKey(e.code); return; }
   if (trunk.open) { if (!e.repeat) trunkKey(e.code); return; }
   if (school.open) { if (!e.repeat) schoolKey(e.code); return; }
   if (tv.open) { if (!e.repeat) tvKey(e.code); return; }
@@ -91,6 +92,7 @@ window.addEventListener('mousedown', e => {
   if (donate.open) { if (e.button === 0) donateClick(e.clientX, e.clientY); return; }
   if (bank.open) { if (e.button === 0) bankClick(e.clientX, e.clientY); return; }
   if (shop.open) { if (e.button === 0) shopClick(e.clientX, e.clientY); return; }
+  if (dealer.open) { if (e.button === 0) dealerClick(e.clientX, e.clientY); return; }
   if (trunk.open) { if (e.button === 0) trunkClick(e.clientX, e.clientY); return; }
   if (school.open) { if (e.button === 0) schoolClick(e.clientX, e.clientY); return; }
   if (tv.open) { if (e.button === 0) closeTv(); return; }
@@ -103,7 +105,7 @@ window.addEventListener('mousedown', e => {
 window.addEventListener('mouseup', e => { if (e.button === 0) mouse.down = false; });
 let wheelAcc = 0;
 window.addEventListener('wheel', e => {             // görgő: fegyverváltás (ha nincs nyitott ablak); a kis (touchpad-)elmozdulásokat összegyűjti
-  if (help.open || menu.open || donate.open || bank.open || shop.open || trunk.open || school.open || tv.open || phone.open || taxiMenu.open || mapView.open || !controllable()) return;
+  if (help.open || menu.open || donate.open || bank.open || shop.open || dealer.open || trunk.open || school.open || tv.open || phone.open || taxiMenu.open || mapView.open || !controllable()) return;
   if (!e.deltaY) return;
   wheelAcc += e.deltaY;
   if (Math.abs(wheelAcc) < 60) return;
@@ -276,7 +278,7 @@ function generateChunk(cx, cy) {
       if (onRoad(x, y, rad + 40 + SIDEWALK_W)) continue;   // úton és járdán nincs akadály
       if (inSea(x, y, rad + 20)) continue;                 // a vízben és a parton sem
       if (Math.hypot(x - START_X, y - START_Y) < 250) continue;
-      if (insideStation(x, y, rad + 20) || insideLot(x, y, rad + 20) || insideHouse(x, y, rad + 30)) continue;   // a ház mellett egy gyalogos (24 px) is elfér
+      if (insideStation(x, y, rad + 20) || insideLot(x, y, rad + 20) || insideDealer(x, y, rad + 20) || insideHouse(x, y, rad + 30)) continue;   // a ház mellett egy gyalogos (24 px) is elfér
       ch.obstacles.push({ x, y, r: rad, type, rot, seed });
     }
   };
@@ -1523,6 +1525,49 @@ function nearestRentable() {
     .find(l => !rentedLots.has(l.key) && Math.hypot(player.x - l.spot.x, player.y - l.spot.y) < 70);
 }
 
+// ===== Autószalonok (ADR-0053): az út szélén, képletből (ritkán); gyalog E – autóvásárló ablak =====
+// A szalon a megálló ELŐTTI részen van (a parkoló a megálló UTÁNI részen), hogy ne ütközzenek.
+function dealerAt(bs) {
+  const a0 = bs.along - 300, a1 = bs.along - 80, d0 = EDGE + 8, d1 = EDGE + 150;
+  const toXY = (a, d) => bs.axis === 'h' ? { x: a, y: bs.road + bs.side * d } : { x: bs.road + bs.side * d, y: a };
+  const p = toXY(a0, d0), q = toXY(a1, d1), door = toXY((a0 + a1) / 2, EDGE + 6);   // a pult/elérési pont az út felőli szélen
+  return { bs, key: 'deal:' + stopKey(bs), axis: bs.axis, side: bs.side, road: bs.road, along: bs.along,
+    x0: Math.min(p.x, q.x), y0: Math.min(p.y, q.y), x1: Math.max(p.x, q.x), y1: Math.max(p.y, q.y),
+    door: { x: door.x, y: door.y }, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+}
+function dealersIn(xa, ya, xb, yb) {
+  return busStopsIn(xa - 500, ya - 500, xb + 500, yb + 500)
+    .filter(bs => { const h = rng(chunkSeed(Math.round(bs.along / 10) + 101, Math.round(bs.road / 10) * bs.side + 991)); return h() < 0.22; })   // ~minden 4-5. megállónál, determinisztikusan
+    .map(dealerAt)
+    .filter(d => !inSea(d.x, d.y, 120) && d.x1 >= xa && d.x0 <= xb && d.y1 >= ya && d.y0 <= yb);
+}
+function nearestDealer() {
+  return dealersIn(player.x - 120, player.y - 120, player.x + 120, player.y + 120)
+    .find(d => Math.hypot(player.x - d.door.x, player.y - d.door.y) < 80);
+}
+function insideDealer(x, y, pad = 0) {               // a szalon telepe: ne nőjön benne akadály (mint a parkolónál)
+  return dealersIn(x - pad, y - pad, x + pad, y + pad).some(d => x > d.x0 - pad && x < d.x1 + pad && y > d.y0 - pad && y < d.y1 + pad);
+}
+const dealer = { open: false, sel: 0, hits: [] };
+function openDealer() { Object.assign(dealer, { open: true, sel: owns(progress.activeCar) ? progress.activeCar : 0 }); for (const k in keys) keys[k] = false; mouse.down = false; }
+function closeDealer() { dealer.open = false; }
+// a szalonban vehető autók: minden CAR_MODELS-index (a boltos biciklit/buszt is lehet venni, mint a menüben)
+const dealerModels = () => CAR_MODELS.map((m, i) => i);
+function dealerStep(delta) {
+  const list = dealerModels();
+  dealer.sel = list[(list.indexOf(dealer.sel) + delta + list.length) % list.length];
+}
+function dealerBuy() { if (owns(dealer.sel)) { selectCar(dealer.sel); closeDealer(); } else if (buyCar(dealer.sel)) { selectCar(dealer.sel); } }
+function dealerKey(code) {
+  if (code === 'Escape') closeDealer();
+  else if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') dealerStep(-1);
+  else if (code === 'ArrowDown' || code === 'KeyS' || code === 'ArrowRight' || code === 'KeyD') dealerStep(1);
+  else if (code === 'Enter' || code === 'Space') dealerBuy();
+}
+function dealerClick(x, y) {
+  for (const h of dealer.hits) if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { if (h.cancel) closeDealer(); else if (h.buy) { dealer.sel = h.i; dealerBuy(); } else dealer.sel = h.i; return; }
+}
+
 // ===== Lovak (ADR-0032): vadlovak a pusztán (képletből), E – felülsz; a ló átmenetileg az autód helyére lép =====
 const HORSE_CELL = 1000, HORSE_CHANCE = 0.7, HORSE_REACH = 70, HORSE_DROP_MAX = 12;
 const HORSE_COATS = [['#8a5a32', '#4a2c14'], ['#2a1a10', '#111'], ['#c8a060', '#8a6a30'], ['#e8e0d0', '#aaa'], ['#a0522d', '#5a2a10']];
@@ -1960,6 +2005,7 @@ function interactionPrompt() {
   const ns = nearestBusStop(player.x, player.y);
   if (nearestDoor()) return { text: '🏠 E: bemenés a házba', color: '#7df' };
   if (nearestRentable()) return { text: `🔑 E: autóbérlés ($${RENT_PRICE})`, color: '#7f7' };
+  if (nearestDealer()) return { text: '🚗 E: autószalon (autóvásárlás)', color: '#7df' };
   if (nearestPlane()) return { text: '✈ E: felszállás a bombázóra (B: tűz, V: fegyver)', color: '#ffb040' };
   if (nearestDroppedPhone()) return { text: progress.phone > 0 ? '📱 Már van telefonod – előbb dobd el (O)' : '📱 E: a telefon felvétele (a kijelzője összetört)', color: '#7fe0ff' };
   if (nearestHorse()) return { text: '🐴 E: lovaglás (a ló ingyen van, benzin sem kell)', color: '#c8a060' };
@@ -1991,6 +2037,8 @@ function toggleCar() {
   if (door) { enterHouse(door); return; }
   const lot = !bus && !player.inCar && dist(player, car) >= 75 ? nearestRentable() : null;
   if (lot) { rentCar(lot); return; }
+  const deal = !bus && !player.inCar && dist(player, car) >= 75 ? nearestDealer() : null;
+  if (deal) { openDealer(); return; }
   const horse = !bus && !player.inCar && dist(player, car) >= 75 ? nearestHorse() : null;
   if (horse) { mountHorse(horse); return; }
   const boat = !bus && !player.inCar && dist(player, car) >= 75 ? nearestBoat() : null;
@@ -5280,6 +5328,23 @@ function drawParkingLot(l) {
   }
 }
 
+function drawCarLot(d) {                              // autószalon a világban: telep kirakott autókkal + tábla
+  ctx.fillStyle = '#4a4c50'; ctx.fillRect(d.x0, d.y0, d.x1 - d.x0, d.y1 - d.y0);                // kavicsos telep
+  ctx.strokeStyle = '#2f3134'; ctx.lineWidth = 2; ctx.strokeRect(d.x0, d.y0, d.x1 - d.x0, d.y1 - d.y0);
+  const h = d.axis === 'h';
+  const faceAngle = h ? (d.side > 0 ? -Math.PI / 2 : Math.PI / 2) : (d.side > 0 ? Math.PI : 0);
+  for (let i = 0; i < 3; i++) {                                                                // 3 kirakott autó
+    const t = (i + 0.5) / 3;
+    const sx = h ? d.x0 + (d.x1 - d.x0) * t : (d.x0 + d.x1) / 2;
+    const sy = h ? (d.y0 + d.y1) / 2 : d.y0 + (d.y1 - d.y0) * t;
+    const m = CAR_MODELS[i * 3 % CAR_MODELS.length];
+    const dc = makeCar(sx, sy, faceAngle, m.color); applyCarModel(dc, m); drawCar(dc, 0);
+  }
+  ctx.fillStyle = '#7df'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('🚗 AUTÓSZALON', (d.x0 + d.x1) / 2, h ? (d.side > 0 ? d.y1 - 4 : d.y0 + 14) : d.y0 + 14);
+  ctx.textAlign = 'left';
+}
+
 function drawBusStop(bs) {
   const h = bs.axis === 'h', w = h ? 56 : 16, hh = h ? 16 : 56;
   ctx.fillStyle = 'rgba(40,90,200,0.85)'; ctx.fillRect(bs.x - w / 2, bs.y - hh / 2, w, hh);       // fedett váró
@@ -5843,6 +5908,7 @@ const HELP_PAGES = [
     ['Space', 'kézifék – a drift pénzt hoz (kombó)'],
     ['E', 'autóba ülés / kiszállás, ajtó, ló, busz, vonat, taxi, pult – a képernyő alján kiírja, mit tehetsz'],
     ['Autólopás', 'gyalog egy idegen autó mellett E: kirántod a sofőrt és elhajtasz (a sajátod az Esc menüből jön vissza)'],
+    ['Autószalon', 'az út szélén egy telepnél E: autóvásárlás (az Esc menüben is lehet autót venni)'],
     ['Csomagtartó', 'kiszállva az autó hátuljánál E: a csomagtartó (a boltban vett tárgyak és a bomba ide is rakhatók, később kiveheted)'],
     ['Esc', 'menü: autó- és szkinválasztás, vásárlás, L: be- / kijelentkezés'],
     ['M', 'térkép (kattintással jelölő pont; házban az M a rádió)'],
@@ -6197,6 +6263,39 @@ function drawSchool(w, h) {
   ctx.fillText(`1–3: válasz · jó $${ANSWER_PAY}, hibátlan óra +$${LESSON_BONUS} · rossz / lassú: -$${WRONG_FINE} · Esc: kilépés`, w / 2, py + PH - 16); ctx.textAlign = 'left';
 }
 
+function drawDealer(w, h) {
+  const list = dealerModels(), n = list.length;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, w, h);
+  const PW = 560, rows = Math.min(n, 8), PH = 150 + rows * 34, px = (w - PW) / 2, py = Math.max(4, (h - PH) / 2);
+  ctx.fillStyle = 'rgba(14,22,34,0.97)'; ctx.fillRect(px, py, PW, PH);
+  ctx.strokeStyle = '#7df'; ctx.lineWidth = 3; ctx.strokeRect(px, py, PW, PH);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#7df'; ctx.font = 'bold 24px sans-serif';
+  ctx.fillText(`🚗 Autószalon – pénzed: $${Math.floor(progress.money)}`, w / 2, py + 34);
+  // a kiválasztott autó nagy képe
+  const selM = CAR_MODELS[dealer.sel];
+  const pc = makeCar(w / 2, py + 74, 0, selM.color); applyCarModel(pc, selM); drawCar(pc, 0);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif';
+  ctx.fillText(`${selM.name}${owns(dealer.sel) ? ' (megvan)' : ` – $${selM.price}`}`, w / 2, py + 104);
+  if (selM.desc) { ctx.fillStyle = '#9ab'; ctx.font = '12px sans-serif'; ctx.fillText(selM.desc, w / 2, py + 122); }
+  // lista: a kiválasztott körüli néhány modell
+  dealer.hits = [];
+  const si = list.indexOf(dealer.sel), start = Math.max(0, Math.min(si - Math.floor(rows / 2), n - rows));
+  ctx.textAlign = 'left';
+  for (let r = 0; r < rows; r++) {
+    const i = list[start + r], m = CAR_MODELS[i], y = py + 136 + r * 34, sel = i === dealer.sel, mine = owns(i), poor = !mine && progress.money < m.price;
+    ctx.fillStyle = sel ? 'rgba(120,221,255,0.2)' : 'rgba(255,255,255,0.05)'; ctx.fillRect(px + 20, y, PW - 40, 28);
+    if (sel) { ctx.strokeStyle = '#7df'; ctx.lineWidth = 2; ctx.strokeRect(px + 20, y, PW - 40, 28); }
+    ctx.fillStyle = mine ? '#7f7' : poor ? '#888' : '#fff'; ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(m.name, px + 34, y + 19);
+    ctx.textAlign = 'right'; ctx.fillStyle = mine ? '#7f7' : poor ? '#f66' : '#ffd23a'; ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(mine ? 'megvan' : `$${m.price}`, px + PW - 34, y + 19); ctx.textAlign = 'left';
+    dealer.hits.push({ i, x: px + 20, y, w: PW - 40, h: 28 });
+    dealer.hits.push({ i, buy: true, x: px + PW - 120, y, w: 100, h: 28 });   // a sor jobb része: vétel/átülés
+  }
+  ctx.textAlign = 'center'; ctx.fillStyle = '#999'; ctx.font = '12px sans-serif';
+  ctx.fillText('↑↓ vagy kattintás: választás · Enter: vétel / beülés · Esc: kilépés', w / 2, py + PH - 12); ctx.textAlign = 'left';
+}
+
 function drawShop(w, h) {
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, w, h);
   const st = STORES[shop.kind], n = shop.items.length, PW = 520, PH = 120 + n * 40, px = (w - PW) / 2, py = Math.max(4, (h - PH) / 2);
@@ -6415,6 +6514,7 @@ function render() {
   const viewHouses = housesIn(view.x0, view.y0, view.x1, view.y1);
   for (const hs of viewHouses) drawHouse(hs, n);
   for (const l of lotsIn(view.x0, view.y0, view.x1, view.y1)) drawParkingLot(l);
+  for (const d of dealersIn(view.x0, view.y0, view.x1, view.y1)) drawCarLot(d);
   drawTrolleyWires(view);
   for (const ts of trolleyStopsIn(view.x0, view.y0, view.x1, view.y1)) drawTrolleyStop(ts);
   for (const bs of busStopsIn(view.x0, view.y0, view.x1, view.y1)) { drawBusStop(bs); const f = parkingLot(bs).flag; drawHungarianFlag(f.x, f.y); }
@@ -6507,6 +6607,7 @@ function render() {
   if (donate.open) drawDonate(w, h);
   if (bank.open) drawBank(w, h);
   if (shop.open) drawShop(w, h);
+  if (dealer.open) drawDealer(w, h);
   if (trunk.open) drawTrunk(w, h);
   if (school.open) drawSchool(w, h);
   if (tv.open) drawTv(w, h);
@@ -6514,7 +6615,7 @@ function render() {
   if (account.open) drawAccount(w, h);
   if (help.open) drawHelp(w, h);
   syncGoogleButton();                               // a Google-gomb (DOM) a profil-ablakkal együtt látszik / tűnik el
-  if (canvas.style) canvas.style.cursor = help.open || account.open || menu.open || donate.open || bank.open || shop.open || trunk.open || school.open || tv.open || phone.open || taxiMenu.open || mapView.open ? 'default' : 'none';   // ablakban a szokásos egérmutató látszik (a célkereszt a játékban)
+  if (canvas.style) canvas.style.cursor = help.open || account.open || menu.open || donate.open || bank.open || shop.open || dealer.open || trunk.open || school.open || tv.open || phone.open || taxiMenu.open || mapView.open ? 'default' : 'none';   // ablakban a szokásos egérmutató látszik (a célkereszt a játékban)
   if (taxiMenu.open) drawTaxiMenu(w, h);
   if (mapView.open) drawBigMap(w, h);
   if (taxiTrip) {                                    // utazás: elsötétül, felirat
@@ -6530,7 +6631,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   netInterp(dt);                                    // a többi játékos akkor is mozog, ha nálunk menü / telefon van nyitva
-  if (!help.open && !account.open && !menu.open && !donate.open && !bank.open && !shop.open && !trunk.open && !school.open && !tv.open && !phone.open && !taxiMenu.open && !mapView.open) {   // menüben, adományozás és banki ügyintézés közben megáll a játék
+  if (!help.open && !account.open && !menu.open && !donate.open && !bank.open && !shop.open && !dealer.open && !trunk.open && !school.open && !tv.open && !phone.open && !taxiMenu.open && !mapView.open) {   // menüben, adományozás és banki ügyintézés közben megáll a játék
     time = (time + dt * timeScale) % CYCLE;
     clock += dt;
     update(dt);
