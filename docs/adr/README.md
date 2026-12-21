@@ -58,3 +58,4 @@ Itt van naplózva minden architekturális döntés: mit, miért és milyen alter
 | [0051](0051-hajok-auto-sullyedes-uszas-idokorlat.md) | Hajók, autó elsüllyedése a mély vízben, úszás-időkorlát | Elfogadva | 2026-11-28 |
 | [0052](0052-autolopas-es-kozelharc.md) | Autólopás (sofőr kirántása) és közelharc (ütés, C) | Elfogadva | 2026-12-05 |
 | [0053](0053-autoszalonok-es-autovalasztek.md) | Autószalonok az út szélén (E: autóvásárlás), autólista append-only bővítése | Elfogadva | 2026-12-12 |
+| [0054](0054-beszolas-szovegbuborek-a-halozaton.md) | Beszólás: szövegbuborék + hang, a hálózaton is (a többi játékos is látja) | Elfogadva | 2026-12-20 |

@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.52.0 – 2026-12-20
+- Beszólás (Z gomb): a karaktered feje fölött szövegbuborék jelenik meg (több vicces szöveg közül vált) hanggal; a közeli járókelők megijednek, és a többi játékos is látja a többjátékos módban.
+
 ## 0.51.0 – 2026-12-12
 - 8 új autó a szalonban (és az Esc menüben): piros kabrió, türkiz sportkocsi, lila terepjáró, fehér furgon, ezüst limuzin, zöld versenyautó, kék nitróautó, platina autó. Így már 24-féle jármű közül választhatsz.
 

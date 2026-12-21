@@ -35,6 +35,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 eval(src + `
 ;global.G = { player, car, aiCars, npcs, bullets, storm, skidMarks, smoke, CHUNK, C, ROAD_SPACING, chunksIn, stationsIn, nearestStation, obstacleAt,
   getChunk, chunkCache, onRoad, nearestRoad, spawnNpc, spawnAiCar, damageCar, damagePlayer, nightAmount,
+  shout, SHOUTS, drawBubble, SHOUT_TIME, alertPeds,
   dealersIn, nearestDealer, openDealer, dealer, drawDealer, dealerClick, buyCar, owns, insideLot,
   nearestAiCar, stealCar, punch, PUNCH_REACH, toggleCar, killNpc,
   get time(){return time}, set time(v){time=v}, get timeScale(){return timeScale},
@@ -3314,6 +3315,35 @@ check('nincs kitöltetlen ADR (a minta szövegével)', adrFiles.every(f => {
   const expensive = G.CAR_MODELS.findIndex((m, i) => !G.owns(i) && m.price > 0);
   if (expensive >= 0) { G.progress.money = 0; check('pénz nélkül a szalonban sem lehet venni', !G.buyCar(expensive) && !G.owns(expensive)); }
   G.dealer.open = false; G.spawn = true;
+}
+
+// --- beszólás (ADR-0054) – a fájl végén, hogy a rand()-folyamot ne tolja el ---
+{
+  G.spawn = false; G.npcs.length = 0; G.aiCars.length = 0;
+  Object.assign(G.player, { x: G.C, y: G.C, inCar: false, inHouse: null, riding: null, dead: 0, arrested: 0, passedOut: 0, abduct: null, moon: null, shout: null });
+  const near = G.spawnNpc('ped', G.C + 120, G.C), far = G.spawnNpc('ped', G.C + 5000, G.C);
+  G.shout();
+  check('Z-re beszólás: buborék szöveg + a közeli járókelő megijed, a távoli nem', G.player.shout && G.SHOUTS.includes(G.player.shout.text) && near.flee > 0 && !(far.flee > 0));
+  const first = G.player.shout.text; G.shout();
+  check('a beszólások körbejárnak (más szöveg)', G.player.shout.text !== first || G.SHOUTS.length === 1);
+  check('drawBubble nem hibázik', (G.drawBubble(100, 100, 'teszt'), true));
+  // halottként / letartóztatva nem lehet beszólni (controllable() hamis)
+  G.player.shout = null; G.player.dead = 3; G.shout();
+  check('halottként nem lehet beszólni', !G.player.shout); G.player.dead = 0;
+  // a hálózaton utazik a beszólás szövege, amíg aktív
+  G.shout(); const st = G.netState();
+  check('a netState a beszólás alatt viszi a szöveget és az időbélyeget', st.shout === G.player.shout.text && st.shoutT > 0);
+  G.player.shout = null; const st2 = G.netState();
+  check('beszólás nélkül a netState nem visz szöveget', st2.shout === '' && st2.shoutT === 0);
+  // egy másik játékos friss beszólása a nálunk lévő NPC-t is megijeszti (egyszer)
+  G.npcs.length = 0; G.net.others.clear();
+  const bystander = G.spawnNpc('ped', G.C + 120, G.C); bystander.flee = 0;
+  G.netReceive(JSON.stringify({ t: 'players', list: [{ id: 42, name: 'X', x: G.C, y: G.C, a: 0, shout: 'szia', shoutT: 123456 }] }));
+  check('a másik játékos beszólására a nálunk lévő NPC is megijed', bystander.flee > 0);
+  bystander.flee = 0;
+  G.netReceive(JSON.stringify({ t: 'players', list: [{ id: 42, name: 'X', x: G.C, y: G.C, a: 0, shout: 'szia', shoutT: 123456 }] }));
+  check('ugyanaz a beszólás nem ijeszti meg újra (nem képkockánként)', !(bystander.flee > 0));
+  G.net.others.clear(); G.npcs.length = 0; G.player.shout = null; G.spawn = true;
 }
 
 console.log(failed ? `\n${failed} teszt elbukott` : '\nMinden teszt sikeres');

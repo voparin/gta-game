@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.51.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.52.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -75,6 +75,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyV' && !e.repeat && player.inCar && car.plane && controllable()) cyclePlaneWeapon();
   if (e.code === 'KeyG') cycleWeapon(1);
   if (e.code === 'KeyC' && !e.repeat) punch();                                       // közelharc: ütés
+  if (e.code === 'KeyZ' && !e.repeat) shout();                                       // beszólás (buborék + hang)
   if (e.code === 'KeyJ') callOwnPlane();
   if (e.code === 'KeyR' && player.inHouse) startRadio();                            // következő szám
   if (e.code === 'Space' && player.inHouse && player.inHouse.factory) factoryAction();
@@ -1870,7 +1871,7 @@ function applyCarModel(c, m) {
 }
 
 const player = { x: START_X, y: START_Y, angle: 0, r: 12, inCar: false, walk: 0,
-  health: 100, dead: 0, arrested: 0, cooldown: 0, kills: 0, lastHit: -99, swimT: 0, punchT: 0 };
+  health: 100, dead: 0, arrested: 0, cooldown: 0, kills: 0, lastHit: -99, swimT: 0, punchT: 0, shout: null };
 const car = makeCar(START_X + 100, START_Y - 50, 0, ['#d42020', '#a31515']);
 applyCarModel(car, CAR_MODELS[menu.carModel]);
 car.fuel = 100;          // benzin %
@@ -2869,7 +2870,7 @@ function respawn(fromDeath = false) {
   const dx = player.x, dy = player.y;
   // háborúban meghalva ott éledsz újra, a csatatér szélén (3 mp védelemmel); atombomba-figyelmeztetés alatt, vagy ha messze haltál meg, a kezdőhelyen
   const inWar = fromDeath && war && !war.nukeArmed && Math.hypot(dx - war.x, dy - war.y) < WAR_RESPAWN_RANGE;
-  Object.assign(player, { x: START_X, y: START_Y, angle: 0, inCar: false, riding: null, inHouse: null, health: 100, dead: 0, arrested: 0, drunk: 0, passedOut: 0, abduct: null, moon: null, swimT: 0, punchT: 0 });
+  Object.assign(player, { x: START_X, y: START_Y, angle: 0, inCar: false, riding: null, inHouse: null, health: 100, dead: 0, arrested: 0, drunk: 0, passedOut: 0, abduct: null, moon: null, swimT: 0, punchT: 0, shout: null });
   taxiTrip = null; if (taxi) { const i = aiCars.indexOf(taxi); if (i >= 0) aiCars.splice(i, 1); taxi = null; }
   leaveHorse(false);                                 // meghalt lovaglás közben: az autója visszakerül
   leavePlane(false);                                 // repülés közben: a gép lezuhan, az autó visszakerül
@@ -3116,6 +3117,39 @@ function alertPeds(x, y) {
   }
 }
 
+// ===== Beszólás (ADR-0054): Z – szövegbuborék a fej fölött + hang; a közeli NPC-k megijednek, a többi játékos is látja =====
+const SHOUTS = ['kábé hülyegyerek', 'nesze neked!', 'lúzer vagy!', 'kapd be!', 'csicska!', 'na mi van?!', 'béna!'];
+const SHOUT_TIME = 2.5;                             // meddig látszik a buborék (mp)
+let shoutIdx = 0;
+function shoutSound() {                              // rövid „kiabálás” hang (Web Audio, hangfájl nélkül)
+  const ac = audioOut(); if (!ac) return;
+  const t = ac.currentTime;
+  for (let i = 0; i < 2; i++) {
+    const o = ac.createOscillator(), g = ac.createGain(), t0 = t + i * 0.12;
+    o.type = 'square'; o.frequency.setValueAtTime(320 + i * 90, t0); o.frequency.exponentialRampToValueAtTime(180, t0 + 0.12);
+    g.gain.setValueAtTime(0.18, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+    o.connect(g); g.connect(radio.out); o.start(t0); o.stop(t0 + 0.16);
+  }
+}
+function shout() {
+  if (!controllable()) return;
+  const text = SHOUTS[shoutIdx % SHOUTS.length];
+  shoutIdx++;
+  player.shout = { text, until: clock + SHOUT_TIME, t: clock };
+  shoutSound();
+  alertPeds(player.x, player.y);                     // a közeli járókelők megijednek (mint lövésnél)
+}
+function drawBubble(x, y, text) {                    // szövegbuborék a fej fölött (fehér, fekete szöveggel, kis csőrrel)
+  ctx.save();
+  ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+  const w = Math.max(40, ctx.measureText(text).width + 18), h = 22, bx = x - w / 2, by = y - 56;
+  ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(bx, by, w, h, 6); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 5, by + h); ctx.lineTo(x + 5, by + h); ctx.lineTo(x, by + h + 7); ctx.closePath(); ctx.fill();   // csőr lefelé
+  ctx.fillStyle = '#111'; ctx.fillText(text, x, by + 15);
+  ctx.restore();
+}
+
 // ===== Többjátékos mód (ADR-0044): ha a játék a saját szerveréről (node server.js) fut, a /ws-en látjuk egymást =====
 // A világ képletből épül (mindenkinél ugyanolyan), ezért csak a játékosok helyzete és kinézete utazik a hálózaton.
 const NET_SEND = 0.1;
@@ -3343,8 +3377,14 @@ function netReceive(text) {                         // a szerver üzenetei: hell
       if (!o || o.id === net.id || !Number.isFinite(o.x) || !Number.isFinite(o.y)) continue;
       seen.add(o.id);
       const cur = net.others.get(o.id);
-      if (cur) Object.assign(cur, o, { px: cur.dx, py: cur.dy, pa: cur.da, k: 0 });        // a régi kirajzolt helyről úszik az újra
-      else net.others.set(o.id, { ...o, px: o.x, py: o.y, pa: o.a, dx: o.x, dy: o.y, da: o.a, k: 1 });
+      if (cur) {
+        const newShout = o.shout && o.shoutT && o.shoutT !== cur.shownShoutT;        // új beszólás (friss időbélyeg): a nálunk lévő NPC-k is reagálnak – egyszer
+        Object.assign(cur, o, { px: cur.dx, py: cur.dy, pa: cur.da, k: 0 });
+        if (newShout) { cur.shownShoutT = o.shoutT; cur.shoutShown = clock; alertPeds(cur.dx, cur.dy); }
+      } else {
+        const o2 = net.others.set(o.id, { ...o, px: o.x, py: o.y, pa: o.a, dx: o.x, dy: o.y, da: o.a, k: 1, shownShoutT: o.shoutT || 0, shoutShown: o.shout ? clock : 0 }).get(o.id);
+        if (o.shout && o.shoutT) alertPeds(o2.dx, o2.dy);                              // frissen látott játékos épp beszól: a nálunk lévő NPC-k is reagálnak
+      }
     }
     for (const id of [...net.others.keys()]) if (!seen.has(id)) net.others.delete(id);   // kilépett
   }
@@ -3352,7 +3392,8 @@ function netReceive(text) {                         // a szerver üzenetei: hell
 function netState() {                               // amit a többiek látnak belőlünk
   const sk = SKINS[activeSkin], t = player.inCar ? car : player;
   return { name: account.user || net.name, x: Math.round(t.x), y: Math.round(t.y), a: +(player.inCar ? car.angle : player.angle).toFixed(2), car: !!player.inCar, len: car.len, wid: car.wid,
-    c0: car.color[0], c1: car.color[1], kind: car.type, shirt: sk.shirt, head: sk.head, legs: sk.legs || '', hat: sk.hat || '', hp: Math.round(player.health), dead: !!player.dead };
+    c0: car.color[0], c1: car.color[1], kind: car.type, shirt: sk.shirt, head: sk.head, legs: sk.legs || '', hat: sk.hat || '', hp: Math.round(player.health), dead: !!player.dead,
+    shout: player.shout && clock < player.shout.until ? player.shout.text : '', shoutT: player.shout && clock < player.shout.until ? Math.round(player.shout.t * 1000) : 0 };
 }
 function netSend() {
   if (!net.online || !net.ws) return;
@@ -3380,6 +3421,7 @@ function drawOthers(inView) {
     else drawPerson(v.x, v.y, o.da, clock * 6, o.shirt || '#888', o.head || '#333', true, o.legs || '#2b2b4a', o.hat || null, null);
     ctx.textAlign = 'center'; ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(v.x - 46, v.y - 52, 92, 18);
     ctx.fillStyle = '#7fe0ff'; ctx.fillText(`🌐 ${o.name}`, v.x, v.y - 39); ctx.textAlign = 'left';
+    if (o.shout && o.shoutShown && clock - o.shoutShown < SHOUT_TIME) drawBubble(v.x, v.y - 30, String(o.shout).slice(0, 24));   // a másik játékos beszólása
   }
 }
 
@@ -5931,6 +5973,7 @@ const HELP_PAGES = [
   { title: '🔫 Harc és fegyverek', lines: [
     ['Bal klikk / F', 'lövés'],
     ['C', 'ütés (közelharc) – fegyver nélkül, gyalog'],
+    ['Z', 'beszólás: buborék a fejed fölött + hang; a járókelők megijednek, a többi játékos is látja'],
     ['G / görgő', 'fegyverváltás: pisztoly, sörétes, gépfegyver, rakétavető (10), ballisztikus rakéta (3), atombomba (1)'],
     ['B', 'bomba lerakása (max 5, idővel pótlódik); repülőből: bombázás'],
     ['J', 'saját bombázó hívása (30 mp várakozás)'],
@@ -6578,6 +6621,10 @@ function render() {
     ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(player.x, player.y, 16 + 3 * Math.sin(clock * 6), 0, Math.PI * 2); ctx.stroke();
   }
   if (clock < (player.shieldUntil || 0) && !player.dead && !player.inHouse) { ctx.strokeStyle = `rgba(120,220,255,${0.5 + 0.4 * Math.sin(clock * 14)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(player.x, player.y, 26, 0, Math.PI * 2); ctx.stroke(); }   // védőgyűrű újraéledés után
+  if (player.shout && clock < player.shout.until && !player.inHouse && !player.moon) {   // saját beszólás buborék (gyalog a fej fölött, autóban a tető fölött)
+    const bx = player.inCar ? car.x : player.x, by = player.inCar ? car.y : player.y;
+    drawBubble(bx, by, player.shout.text);
+  }
   drawOthers(inView);                                // a többi játékos (többjátékos módban)
   for (const c of cars) drawCar(c, n);
   viewHouses.filter(hs => hs.sky).sort((a, b) => Math.hypot(b.x - cam.x, b.y - cam.y) - Math.hypot(a.x - cam.x, a.y - cam.y)).forEach(drawSkyTop);   // a felhőkarcolók magas teste mindenek fölött (távolabbiak előbb)

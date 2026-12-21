@@ -34,6 +34,9 @@ const until = async (cond, ms = 3000) => { const end = Date.now() + ms; while (D
   const st = cleanState({ name: '<b>Pista</b>\u0007 nagyon hosszú név', x: 1e12, y: 'x', a: 2, car: 1, hp: 500, c0: '#ff0000' });
   check('a kliens adatait szűri (név, számok, határok)', st.name === 'bPista/b nagyon ' && st.x === 1e7 && st.y === 0 && st.car === true && st.hp === 100 && st.c0 === '#ff0000');
   check('hibás állapotot eldob', cleanState(null) === null && cleanState(5) === null);
+  const shSt = cleanState({ x: 1, y: 1, shout: '<b>na mi van?!</b> ez egy nagyon hosszú beszólás', shoutT: 5000 });
+  check('a beszólás átmegy, de szűrve (24 karakter, <> és vezérlők nélkül)', shSt.shout === 'bna mi van?!/b ez egy na' && shSt.shoutT === 5000);
+  check('beszólás nélkül a mező üres / 0', (() => { const s = cleanState({ x: 1, y: 1 }); return s.shout === '' && s.shoutT === 0; })());
   check('a maszkolatlan kliens-keretet elutasítja (RFC 6455)', decodeFrames(Buffer.from([0x81, 2, 0x68, 0x69])).bad === true);
   check('a túl nagy vezérlőkeretet elutasítja', decodeFrames(Buffer.concat([Buffer.from([0x89, 0x80 | 126, 0, 200, 1, 2, 3, 4]), Buffer.alloc(200)])).bad === true);
 
