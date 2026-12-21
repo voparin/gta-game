@@ -3343,6 +3343,19 @@ check('nincs kitöltetlen ADR (a minta szövegével)', adrFiles.every(f => {
   bystander.flee = 0;
   G.netReceive(JSON.stringify({ t: 'players', list: [{ id: 42, name: 'X', x: G.C, y: G.C, a: 0, shout: 'szia', shoutT: 123456 }] }));
   check('ugyanaz a beszólás nem ijeszti meg újra (nem képkockánként)', !(bystander.flee > 0));
+  // billentyűzet: a „Z” feliratú billentyű magyar (QWERTZ) kiosztáson a fizikai KeyY helyén van – a felirat (e.key) számít
+  G.spawn = false; G.npcs.length = 0; G.aiCars.length = 0;
+  Object.assign(G.player, { x: G.C, y: G.C, inCar: false, inHouse: null, riding: null, dead: 0, arrested: 0, passedOut: 0, abduct: null, moon: null, shout: null });
+  listeners.keydown({ code: 'KeyY', key: 'z', repeat: false });
+  check('magyar billentyűzeten a Z feliratú billentyű (code: KeyY, key: z) beszól', !!G.player.shout);
+  G.player.shout = null; listeners.keydown({ code: 'KeyZ', key: 'y', repeat: false });
+  check('a Y feliratú billentyű (code: KeyZ, key: y) nem szól be', !G.player.shout);
+  listeners.keydown({ code: 'KeyZ', key: 'Z', repeat: false });
+  check('nagy Z (Shift) is beszól', !!G.player.shout);
+  G.player.shout = null; listeners.keydown({ code: 'KeyZ', key: 'z', metaKey: true, repeat: false });
+  check('Cmd+Z (visszavonás) nem szól be', !G.player.shout);
+  G.player.shout = null; listeners.keydown({ code: 'KeyZ', repeat: false });
+  check('felirat nélküli esemény (code: KeyZ) is beszól', !!G.player.shout);
   G.net.others.clear(); G.npcs.length = 0; G.player.shout = null; G.spawn = true;
 }
 

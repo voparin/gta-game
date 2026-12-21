@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.52.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.52.1';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -75,7 +75,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyV' && !e.repeat && player.inCar && car.plane && controllable()) cyclePlaneWeapon();
   if (e.code === 'KeyG') cycleWeapon(1);
   if (e.code === 'KeyC' && !e.repeat) punch();                                       // közelharc: ütés
-  if (e.code === 'KeyZ' && !e.repeat) shout();                                       // beszólás (buborék + hang)
+  if ((e.key ? e.key.toLowerCase() === 'z' : e.code === 'KeyZ') && !e.ctrlKey && !e.metaKey && !e.repeat) shout();   // beszólás (buborék + hang); a felirat számít (magyar QWERTZ-n a Z a fizikai KeyY helyén van)
   if (e.code === 'KeyJ') callOwnPlane();
   if (e.code === 'KeyR' && player.inHouse) startRadio();                            // következő szám
   if (e.code === 'Space' && player.inHouse && player.inHouse.factory) factoryAction();

@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.52.1 – 2026-12-21
+- Javítás: a beszólás (Z) magyar billentyűzeten is működik. Eddig a billentyű fizikai helyét figyelte, ami a magyar kiosztáson az Y-é; most a billentyű felirata számít.
+
 ## 0.52.0 – 2026-12-20
 - Beszólás (Z gomb): a karaktered feje fölött szövegbuborék jelenik meg (több vicces szöveg közül vált) hanggal; a közeli járókelők megijednek, és a többi játékos is látja a többjátékos módban.
 
