@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.56.0 – 2026-12-24
+- NPC-ismerősök a telefonban: a Hívás app új „Ismerősök” lapján (←→ váltja az „Online játékosok” lapot) felhívhatod Mamát, Alexet, Taxis Lacit, Pista őrmestert és Bélát, a bankárt – hálózat nélkül is. Chatelhetsz velük (a saját stílusukban válaszolnak: Laci taxit hív, Pista a körözésedről, Béla a pénzedről mond, Mama aggódik), és X–O-zhatsz ellenük.
+
 ## 0.55.0 – 2026-12-24
 - Telefonhívás: a telefonban új „Hívás” app (5). Felhívhatsz egy online játékost; csörög, a másik felveheti vagy elutasíthatja (P: telefon, Enter: felvesz, Esc: elutasít). Hívás közben szövegesen chatelhettek, és játszhattok egymással X–O-t. A cloud szervert is frissíteni kell hozzá.
 

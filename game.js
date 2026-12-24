@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.55.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.56.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -656,7 +656,7 @@ function updateRadio() {
 const BEER_PRICE = 2, WINE_PRICE = 3;
 const DRINKS = { beer: { name: 'sör', price: BEER_PRICE, drunk: 15 }, wine: { name: 'bor', price: WINE_PRICE, drunk: 22 } };
 // ===== Robi, a telefon beépített „MI”-je (ADR-0037): kulcsszavas, a játék állását ismerő csevegőpartner – nincs külső szolgáltatás, a játék egy statikus oldal =====
-const phone = { open: false, input: '', log: [], pending: null, t: 0, hits: [], app: 'home', vid: 0, vidT: 0, snake: null, flappy: null, call: null };
+const phone = { tab: null, open: false, input: '', log: [], pending: null, t: 0, hits: [], app: 'home', vid: 0, vidT: 0, snake: null, flappy: null, call: null };
 const PHONE_TIPS = ['Tipp: a szállítási célpontokért pénzt kapsz – kombóban egyre többet!', 'Tipp: a bankban hitelt vehetsz fel, de 20% a díja.', 'Tipp: a Q gombbal háborút indíthatsz – de ne a közelében legyél, ha az atombomba jön!',
   'Tipp: a vonat $4, és 30 mp-enként jön – gyorsabb, mint sétálni.', 'Tipp: házban biztonságban vagy a golyóktól és a tornádótól… a házat leszámítva.', 'Tipp: az iskolában vigyázz a gonosz tanárral, és ne rohangálj!',
   'Tipp: a lovakra nem kell benzin, és a Shift a vágta.', 'Tipp: a kávé kijózanít, a gulyásleves is.', 'Tipp: az űrlényektől futva vagy gyors autóval tudsz elmenekülni.'];
@@ -814,7 +814,7 @@ function openPhone() {
 }
 function closePhone() { phone.open = false; phone.input = ''; }
 function openApp(id) {
-  phone.app = id; phone.input = '';
+  phone.app = id; phone.input = ''; phone.tab = null;
   if (id === 'snake') phone.snake = snakeNew();
   if (id === 'flappy') phone.flappy = flappyNew();
   if (id === 'videos') phone.vidT = 0;
@@ -844,7 +844,14 @@ function phoneKey(e) {
   const num = /^(?:Digit|Numpad)([1-9])$/.exec(e.code), n = num ? +num[1] : 0;
   if (app === 'home') { if (n && n <= PHONE_APPS.length) openApp(PHONE_APPS[n - 1].id); }
   else if (app === 'games') { if (n === 1) openApp('snake'); else if (n === 2) openApp('flappy'); }
-  else if (app === 'people') { const q = phonePeers()[n - 1]; if (n && q) startCall(q.id); else if (n && phone.call && n === 9) phone.app = 'call'; }
+  else if (app === 'people') {
+    if (e.code === 'Enter' && phone.call) phone.app = 'call';
+    else if (e.code === 'ArrowLeft') phone.tab = 'online'; else if (e.code === 'ArrowRight') phone.tab = 'npc';
+    else if (n >= 1) {
+      if (peopleTab() === 'online') { const q = phonePeers()[n - 1]; if (q) startCall(q.id); }
+      else { const q = NPC_CONTACTS[n - 1]; if (q) startNpcCall(q.id); }
+    }
+  }
   else if (app === 'snake') {
     const g = phone.snake, c = e.code;
     if (!g.alive && (c === 'Enter' || c === 'Space')) { phone.snake = snakeNew(); return; }
@@ -866,6 +873,8 @@ function phoneClick(x, y) {
   if (h.close) closePhone(); else if (h.back) phoneBack(); else if (h.app) openApp(h.app);
   else if (h.clip !== undefined) { phone.vid = h.clip; phone.vidT = 0; }
   else if (h.callId !== undefined) startCall(h.callId);
+  else if (h.npcId) startNpcCall(h.npcId);
+  else if (h.tab) phone.tab = h.tab;
   else if (h.toCall) phone.app = 'call';
   else if (h.accept) acceptCall();
   else if (h.hang) hangUp(phone.call && phone.call.state === 'in' ? 'elutasította' : '');
@@ -886,8 +895,55 @@ function tttPlay(g, c, who) {                        // lépés érvényesítés
   g.b[c] = who; g.moves++; g.win = tttWinner(g.b); g.over = !!g.win; g.turn = who === 'X' ? 'O' : 'X';
   return true;
 }
+// --- NPC-ismerősök (ADR-0056): a telefonról bármikor hívhatók (hálózat nélkül is); kulcsszavasan válaszolnak, mint Robi, és X–O-znak ellened ---
+const NPC_CONTACTS = [
+  { id: 'mama', icon: '👩', name: 'Mama', hello: 'Szia kicsim! Ettél már? 🍲', lines: ['Vigyázz magadra odakint, kicsim!', 'Mindig csak autózol… hívj többet! 💕', 'Főztem gulyást, gyere haza!', 'A nagymama is kérdezte, hogy vagy.'] },
+  { id: 'alex', icon: '🧑‍🎓', name: 'Alex', hello: 'Szia, Alex vagyok! Mi újság?', lines: null },
+  { id: 'laci', icon: '🚕', name: 'Taxis Laci', hello: 'Laci, a taxis. Hova vigyelek?', lines: ['Ma sok a forgalom a belvárosban.', 'Hívj, ha kell fuvar – mindig a közeledben járok!', 'A benzin drága, de a fuvar jó.'] },
+  { id: 'pista', icon: '👮', name: 'Pista őrmester', hello: 'Pista őrmester. Valami baj van?', lines: ['Tartsd be a sebességhatárt, és nem lesz gond!', 'Ma nyugodt a nap, hála égnek.', 'Ha körözés alatt állsz, ne engem hívj! 😄'] },
+  { id: 'bela', icon: '🏦', name: 'Béla, a bankár', hello: 'Béla, a bank. Miben segíthetek?', lines: ['A pénzt a bankban a legjobb tartani.', 'A kamat nem vicc – ne maradj adós!', 'Gyere be személyesen, ha hitel kell.'] },
+];
+function npcChatReply(who, raw, r = rand) {         // tiszta (a játék állapotát olvassa): { text, taxi? }
+  const t = norm(raw);
+  if (!t) return { text: '…?' };
+  if (has(t, 'szia', 'hello', 'helo', 'szervusz', 'csao', 'hali', 'jo napot')) return { text: who.hello };
+  if (has(t, 'viszlat', 'bye', 'pa pa', 'szia szia', 'leteszem')) return { text: 'Szia, szia! 👋' };
+  if (has(t, 'koszi', 'koszonom', 'thx')) return { text: 'Nincs mit! 🙂' };
+  if (has(t, 'ki vagy', 'hogy hivnak', 'a neved')) return { text: `${who.name} vagyok, ${who.icon}` };
+  if (who.id === 'mama') {
+    if (has(t, 'eletem', 'elet', 'beteg', 'sebes')) return { text: player.health < 50 ? `Jaj, csak ${Math.round(player.health)} az életed?! Egyél valamit, menj orvoshoz! 😟` : 'Jól vagy? Akkor jó. Egyél azért valamit! 🍲' };
+    if (has(t, 'penz', 'penzem', 'gazdag')) return { text: 'Ne költsd el mindet egyszerre, kicsim! Tegyél félre. 💰' };
+    if (has(t, 'ehes', 'enni', 'gulyas', 'vacsora')) return { text: 'Főztem gulyást, gyere haza! 🍲 (Vagy vegyél egyet az étteremben.)' };
+  } else if (who.id === 'laci') {
+    if (has(t, 'taxi', 'fuvar', 'vigyel', 'vigyal', 'gyere ide', 'gyere erte', 'jojj')) return { text: 'Jövök, már úton vagyok! 🚕', taxi: true };
+  } else if (who.id === 'pista') {
+    if (has(t, 'korozes', 'keres', 'rendor', 'csillag', 'baj')) return { text: wanted.level ? `Most ${wanted.level} csillagos körözés alatt állsz! Menekülj, mielőtt elkapunk! 🚨` : 'Most nincs ellened semmi. Maradj is így! 😇' };
+    if (has(t, 'sebesseg', 'gyorshajt', 'limit')) return { text: 'A sebességhatár fölött bekapcsolnak a rendőrök. Tartsd be, és nem lesz gond!' };
+  } else if (who.id === 'bela') {
+    if (has(t, 'penz', 'egyenleg', 'mennyim', 'hitel', 'adossag', 'kolcson')) { const d = progress.debt || 0; return { text: `Zsebedben $${Math.floor(progress.money)} van${d > 0 ? `, és $${d} hitelt kell visszafizetned` : ', adósságod nincs'}. Hitel a bankban (nagy ház, E).` }; }
+  }
+  const pool = who.lines || ALEX_LINES;
+  return { text: pool[(r() * pool.length) | 0] };
+}
+function tttAi(b, who) {                             // tiszta: az NPC lépése – nyer, ha tud; blokkol; közép; sarok; oldal
+  const opp = who === 'X' ? 'O' : 'X';
+  const gap = sym => { for (const L of TTT_LINES) { const v = L.map(i => b[i]); if (v.filter(x => x === sym).length === 2 && v.includes('')) return L[v.indexOf('')]; } return -1; };
+  let c = gap(who); if (c < 0) c = gap(opp);
+  if (c < 0 && !b[4]) c = 4;
+  if (c < 0) c = [0, 2, 6, 8, 1, 3, 5, 7].find(i => !b[i]) ?? -1;
+  return c;
+}
+function startNpcCall(id) {
+  const who = NPC_CONTACTS.find(q => q.id === id);
+  if (!who || !(progress.phone > 0) || phone.call) return false;
+  phone.call = { with: null, npc: who, name: who.name, state: 'out', ring: CALL_RING, pick: 1.8, beep: 0, age: 0, gone: 0, log: [], game: null, reply: null, npcMove: null };
+  phone.app = 'call'; phone.input = ''; ringSound();
+  return true;
+}
 const phonePeers = () => [...net.others].map(([id, o]) => ({ id, name: String(o.name || '?') })).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 8);
+const peopleTab = () => phone.tab || (net.online && phonePeers().length ? 'online' : 'npc');   // a Hívás app két lapja: online játékosok / ismerősök
 const phoneSend = (to, o) => netSendRaw({ t: 'ph', to, ...o });
+const callSend = (c, o) => c.npc ? true : phoneSend(c.with, o);   // NPC-nek nem megy üzenet a hálózaton
 function callLog(from, text) { const c = phone.call; if (!c) return; c.log.push({ from, text }); if (c.log.length > 40) c.log.shift(); }
 function ringSound() {                               // csörgés (Web Audio)
   const ac = audioOut(); if (!ac) return;
@@ -913,25 +969,28 @@ function acceptCall() {
 }
 function hangUp(why = '') {                          // letesz / elutasít / megszakít (a másiknak is szól)
   const c = phone.call; if (!c) return false;
-  phoneSend(c.with, { k: 'end', r: why });
+  if (!c.npc) phoneSend(c.with, { k: 'end', r: why });
   phone.call = null; if (phone.app === 'call') { phone.app = 'people'; phone.input = ''; }
   return true;
 }
 function sendCallMsg() {
   const c = phone.call, txt = phone.input.trim();
   if (!c || c.state !== 'on' || !txt) return false;
-  if (!phoneSend(c.with, { k: 'msg', text: txt })) return false;
-  callLog('me', txt); phone.input = ''; return true;
+  if (!callSend(c, { k: 'msg', text: txt })) return false;
+  callLog('me', txt); phone.input = '';
+  if (c.npc) c.reply = { t: 0.8 + Math.min(1.2, txt.length / 40), ...npcChatReply(c.npc, txt) };   // „gépel…” egy kis ideig
+  return true;
 }
 function startGame() {
   const c = phone.call; if (!c || c.state !== 'on' || (c.game && !c.game.over)) return false;
-  if (!phoneSend(c.with, { k: 'game', g: 'start' })) return false;
+  if (!callSend(c, { k: 'game', g: 'start' })) return false;
   c.game = tttNew('X'); c.game.mine = true; callLog('sys', '🎮 X–O: te vagy az X, te kezdesz'); return true;
 }
 function playCell(i) {
   const c = phone.call, g = c && c.game;
   if (!g || c.state !== 'on' || !tttPlay(g, i, g.me)) return false;
-  phoneSend(c.with, { k: 'game', g: 'move', c: i });
+  callSend(c, { k: 'game', g: 'move', c: i });
+  if (c.npc && !g.over) c.npcMove = 0.8;
   if (g.over) callLog('sys', g.win === 'draw' ? '🎮 Döntetlen!' : '🎮 Nyertél!');
   return true;
 }
@@ -969,6 +1028,25 @@ function phoneReceive(msg) {
 function tickCall(dt) {                              // a hívás órája a telefon zárva / nyitva is megy
   const c = phone.call; if (!c) return;
   c.age += dt;
+  if (c.npc) {                                       // NPC: felveszi, válaszol, lép – nincs hálózat, nincs lejáró csörgés
+    if (c.state === 'out') { c.pick -= dt; if (c.pick <= 0) { c.state = 'on'; c.age = 0; callLog('them', c.npc.hello); popup(`📞 ${c.name} felvette`, '#7f7'); } return; }
+    if (c.reply) {
+      c.reply.t -= dt;
+      if (c.reply.t <= 0) {
+        const r = c.reply; c.reply = null; callLog('them', r.text);
+        if (!phone.open || phone.app !== 'call') popup(`💬 ${c.name}: ${r.text.slice(0, 40)}`, '#9cf');
+        if (r.taxi) { if (!controllable() || player.inCar || player.inHouse || player.riding) callLog('them', 'Most nem tudok odamenni hozzád – szállj ki az autóból / jöjj ki a házból, és hívj újra!'); else callTaxi(); }
+      }
+    }
+    if (c.npcMove != null) {
+      c.npcMove -= dt;
+      if (c.npcMove <= 0) {
+        c.npcMove = null; const g = c.game;
+        if (g && !g.over && g.turn !== g.me) { tttPlay(g, tttAi(g.b, g.turn), g.turn); if (g.over) callLog('sys', g.win === 'draw' ? '🎮 Döntetlen!' : `🎮 ${c.name} nyert`); }
+      }
+    }
+    return;
+  }
   if (c.state !== 'on') {
     c.ring -= dt; c.beep -= dt;
     if (c.state === 'in' && c.beep <= 0) { c.beep = 2.2; if (c.age > 0.1) ringSound(); }
@@ -1046,21 +1124,23 @@ function drawPhone(w, h) {
     ctx.fillText(shown + (Math.floor(phone.t * 2) % 2 ? '|' : ''), px + 26, py + PH - 29);
     ctx.fillStyle = '#a0aec0'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Enter: küldés · Esc: vissza', px + PW / 2, py + PH - 4); ctx.textAlign = 'left';
   } else if (app === 'people') {
-    const peers = phonePeers(), c = phone.call;
-    ctx.fillStyle = '#1a202c'; ctx.font = 'bold 15px sans-serif';
-    if (!net.online) { ctx.font = '14px sans-serif'; ctx.fillStyle = '#6b7280'; phoneWrap('Nincs kapcsolat a többiekkel – hívni csak online (többjátékos) módban lehet, a játék saját szerveréről.', 38).forEach((ln, k) => ctx.fillText(ln, px + 22, cy0 + 24 + k * 19)); }
-    else {
-      let y = cy0 + 6;
-      if (c) { ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.roundRect(px + 18, y, PW - 36, 40, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(`9: ▶ Folyamatban: ${c.name}`, px + 30, y + 26); phone.hits.push({ x: px + 18, y, w: PW - 36, h: 40, toCall: true }); y += 50; }
-      ctx.fillStyle = '#1a202c'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(peers.length ? 'Kit hívsz? (online játékosok)' : 'Most nincs más játékos online.', px + 22, y + 16); y += 30;
-      peers.forEach((q, i) => {
-        ctx.fillStyle = c ? '#cbd5e0' : '#3b82f6'; ctx.beginPath(); ctx.roundRect(px + 18, y, PW - 36, 40, 12); ctx.fill();
-        ctx.fillStyle = c ? '#6b7280' : '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(`${i + 1}: 📞 ${q.name}`, px + 30, y + 26);
-        if (!c) phone.hits.push({ x: px + 18, y, w: PW - 36, h: 40, callId: q.id });
-        y += 48;
-      });
-    }
-    ctx.fillStyle = '#6b7280'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('szám vagy kattintás: hívás · Esc: vissza', px + PW / 2, py + PH - 12); ctx.textAlign = 'left';
+    const peers = phonePeers(), c = phone.call, tab = peopleTab(), lim = py + PH - 30;
+    let y = cy0 + 2;
+    [['online', '🌐 Online játékosok'], ['npc', '👥 Ismerősök']].forEach(([id, label], k) => {            // két lap: ←→ vagy kattintás
+      const bx = px + 18 + k * ((PW - 36) / 2 + 2), bw = (PW - 36) / 2 - 2;
+      ctx.fillStyle = tab === id ? '#2b6cb0' : '#cbd5e0'; ctx.beginPath(); ctx.roundRect(bx, y, bw, 30, 10); ctx.fill();
+      ctx.fillStyle = tab === id ? '#fff' : '#1a202c'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, bx + bw / 2, y + 20); ctx.textAlign = 'left';
+      phone.hits.push({ x: bx, y, w: bw, h: 30, tab: id });
+    });
+    y += 38;
+    const row = (label, hit, bg) => { if (y + 34 <= lim) { ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(px + 18, y, PW - 36, 34, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(label, px + 30, y + 23); if (hit) phone.hits.push({ x: px + 18, y, w: PW - 36, h: 34, ...hit }); } y += 38; };
+    if (c) row(`▶ Folyamatban: ${c.name} (Enter)`, { toCall: true }, '#16a34a');
+    if (tab === 'online') {
+      if (!net.online) { ctx.fillStyle = '#6b7280'; ctx.font = '13px sans-serif'; phoneWrap('Online játékost csak a többjátékos (online) játékban lehet hívni. Az ismerősök (→) hálózat nélkül is hívhatók.', 40).forEach(ln => { ctx.fillText(ln, px + 22, y + 14); y += 18; }); }
+      else if (!peers.length) { ctx.fillStyle = '#6b7280'; ctx.font = '13px sans-serif'; ctx.fillText('Most nincs más játékos online.', px + 22, y + 14); }
+      peers.forEach((q, i) => row(`${i + 1}: 📞 ${q.name}`, c ? null : { callId: q.id }, c ? '#9ca3af' : '#3b82f6'));
+    } else NPC_CONTACTS.forEach((q, i) => row(`${i + 1}: ${q.icon} ${q.name}`, c ? null : { npcId: q.id }, c ? '#9ca3af' : '#8b5cf6'));
+    ctx.fillStyle = '#6b7280'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('szám vagy kattintás: hívás · ←→: lap · Esc: vissza', px + PW / 2, py + PH - 12); ctx.textAlign = 'left';
   } else if (app === 'call') {
     const c = phone.call;
     if (!c) { ctx.fillStyle = '#6b7280'; ctx.font = '15px sans-serif'; ctx.fillText('Nincs hívás.', px + 22, cy0 + 30); }
@@ -6221,7 +6301,8 @@ const HELP_PAGES = [
     ['Robi', 'csevegő (Enter: küldés): kulcsszavakra válaszol, jelölhet a térképen, taxit hívhat'],
     ['Játékok', 'kígyó (nyilak / WASD), flappy (Space); a rekordokat menti'],
     ['Videók, hírek', 'rövid videók és a játék eseményeinek híre'],
-    ['Hívás', 'online játékost hívhatsz: szöveges beszélgetés és közös X–O játék; csörgéskor P: telefon, Enter: felvesz, Esc: elutasít'],
+    ['Hívás', 'két lap (←→): online játékosok és ismerősök (Mama, Alex, Laci, Pista, Béla); számgomb vagy kattintás: hívás; chat és X–O'],
+    ['Csörgés', 'P: telefon, Enter: felvesz, Esc: elutasít; hívás közben Esc: vissza a listához (a hívás megy tovább, Enter: vissza a híváshoz)'],
     ['O', 'telefon eldobása – a kijelzője összetörik; E: felvétel; javítás a telefonboltban'],
   ] },
   { title: '👽 Különleges események', lines: [

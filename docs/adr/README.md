@@ -60,3 +60,4 @@ Itt van naplózva minden architekturális döntés: mit, miért és milyen alter
 | [0053](0053-autoszalonok-es-autovalasztek.md) | Autószalonok az út szélén (E: autóvásárlás), autólista append-only bővítése | Elfogadva | 2026-12-12 |
 | [0054](0054-beszolas-szovegbuborek-a-halozaton.md) | Beszólás: szövegbuborék + hang, a hálózaton is (a többi játékos is látja) | Elfogadva | 2026-12-20 |
 | [0055](0055-telefonhivas-online-jatekosok-kozott.md) | Telefonhívás online játékosok között: hívás, szöveges chat, közös X–O játék | Elfogadva | 2026-12-24 |
+| [0056](0056-npc-ismerosok-a-telefonban.md) | NPC-ismerősök a telefonban: hívás, chat, X–O a gép ellen (hálózat nélkül is) | Elfogadva | 2026-12-24 |
