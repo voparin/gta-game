@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.53.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.54.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -1596,6 +1596,7 @@ const nearestHorse = () => horsesIn(player.x - HORSE_REACH, player.y - HORSE_REA
   .find(hz => Math.hypot(hz.x - player.x, hz.y - player.y) < HORSE_REACH);
 
 // ===== Hajók (ADR-0051): a part közelében horgonyzó hajók, E – felszállsz; a hajó átmenetileg az autód helyére lép (mint a ló) =====
+const BOAT_SEA_CELL = 1800, BOAT_SEA_CHANCE = 0.5;
 const BOAT_CELL = 1400, BOAT_CHANCE = 0.6, BOAT_REACH = 90, BOAT_DROP_MAX = 12;
 const BOAT_MODEL = { name: 'Hajó', type: 'boat', color: ['#e8e4d8', '#b03030'], len: 92, wid: 40, accel: 340, maxRoad: 60, maxSand: 60, sandDrag: 2, fuelUse: 0 };
 const usedBoats = new Set();
@@ -1614,8 +1615,28 @@ function boatsIn(xa, ya, xb, yb) {
       if (x >= xa && x <= xb && y >= ya && y <= yb) out.push({ id, x, y, angle });
     }
   }
+  // nyílt tengeri hajók: a part menti sáv alatt, a mély vízben (úszva vagy hajóval érhető el)
+  for (let cx = Math.floor(xa / BOAT_SEA_CELL); cx <= Math.floor(xb / BOAT_SEA_CELL); cx++) {
+    for (let cy = Math.floor(ya / BOAT_SEA_CELL); cy <= Math.floor(yb / BOAT_SEA_CELL); cy++) {
+      const id = 's' + cx + ',' + cy;
+      if (usedBoats.has(id)) continue;
+      const h = rng(chunkSeed(cx * 19 + 3, cy * 23 + 5));
+      if (h() >= BOAT_SEA_CHANCE) continue;
+      const x = (cx + 0.15 + h() * 0.7) * BOAT_SEA_CELL, y = (cy + 0.15 + h() * 0.7) * BOAT_SEA_CELL, angle = h() * Math.PI * 2;
+      if (!inWater(x, y) || !inSea(x, y, -400)) continue;
+      if (x >= xa && x <= xb && y >= ya && y <= yb) out.push({ id, x, y, angle });
+    }
+  }
   for (const d of droppedBoats) if (d.x >= xa && d.x <= xb && d.y >= ya && d.y <= yb) out.push(d);
   return out;
+}
+// ===== Nagy hajók: lassan körözve járják a tengert (képletből, a `clock`-ból; nem szállhatsz fel rájuk) =====
+const SHIP_COUNT = 5, SHIP_SPEED = 80;
+const SHIP_LOOKS = [['#e8e4d8', '#3a5a8a'], ['#c8c8c8', '#b03030'], ['#f2f2f2', '#1e7a4a'], ['#d8c8a0', '#6a4a2a'], ['#bcc8d4', '#222']];
+function shipPose(k, t) {
+  const r = SEA_R * (0.18 + 0.11 * k), dir = k % 2 ? -1 : 1;                 // különböző sugarú körök, váltakozó irány
+  const a = k * 1.7 + dir * SHIP_SPEED * t / r;
+  return { x: SEA_X + Math.cos(a) * r, y: SEA_Y + Math.sin(a) * r, angle: a + dir * Math.PI / 2, vx: 1, vy: 0, len: 230, wid: 70, color: SHIP_LOOKS[k % SHIP_LOOKS.length] };
 }
 const nearestBoat = () => boatsIn(player.x - BOAT_REACH, player.y - BOAT_REACH, player.x + BOAT_REACH, player.y + BOAT_REACH)
   .find(bt => Math.hypot(bt.x - player.x, bt.y - player.y) < BOAT_REACH);
@@ -6597,6 +6618,7 @@ function render() {
   for (const dp of progress.droppedPhones) if (inView(dp)) drawDroppedPhone(dp);
   for (const hz of horsesIn(player.x - 1100, player.y - 800, player.x + 1100, player.y + 800)) drawHorse({ ...hz, color: hz.coat, vx: 0, vy: 0 }, true);   // vadlovak legelnek
   for (const bt of boatsIn(player.x - 1300, player.y - 1000, player.x + 1300, player.y + 1000)) drawBoat({ ...bt, color: BOAT_MODEL.color, len: BOAT_MODEL.len, wid: BOAT_MODEL.wid, vx: 0, vy: 0 });   // horgonyzó hajók a parton
+  if (inSea(player.x, player.y, 2500)) for (let k = 0; k < SHIP_COUNT; k++) { const sp = shipPose(k, clock); if (inView(sp)) drawBoat(sp); }   // a körözö nagy hajók
   for (const p of npcs) {
     if (p.dead || !inView(p)) continue;
     if (p.kind === 'homeless') drawHomeless(p);

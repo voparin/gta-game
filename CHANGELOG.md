@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.54.0 – 2026-12-24
+- Hajók a nyílt tengeren is: a part mellett kívül a mély vízben is horgonyoznak hajók (úszva vagy másik hajóval érhető el), és 5 nagy hajó lassan körözve járja a tengert (rájuk nem lehet felszállni).
+
 ## 0.53.0 – 2026-12-24
 - Az autók ára legalább $1000: a taxi, a rózsaszín kisautó és a bicikli drágább lett, a kezdő piros sportkocsi és a busz ára is $1000-nak látszik. A kezdőautó és a busz továbbra is megvan indulásból, azokat nem kell megvenni.
 
