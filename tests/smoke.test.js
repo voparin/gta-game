@@ -438,7 +438,7 @@ press('Enter');
 check('elég pénzzel megvehető és rögtön használható', G.progress.owned.includes(1) && G.car.color === model.color
   && G.car.maxSand === model.maxSand && G.progress.money === 500);
 // egérrel: jobb nyíl, majd kattintás a névre = vásárlás
-G.progress.money = 1000;
+G.progress.money = G.CAR_MODELS[2].price + 200;
 step(1);
 const arrow = G.menu.hits.find(h => h.row === 2 && h.delta === 1);
 listeners.mousedown({ button: 0, clientX: arrow.x + arrow.w / 2, clientY: arrow.y + arrow.h / 2 });
@@ -1766,6 +1766,8 @@ G.npcs.length = 0; G.aiCars.length = 0;
   check('8 új autó és egy bicikli van', newCars.length === 9 && newCars.filter(m => m.type !== 'bike').length === 8 && newCars.some(m => m.type === 'bike'));
   const dealerCars = G.CAR_MODELS.slice(16);           // a 0.50-es szalon-köteg (+8 autó)
   check('a szalon-köteg 8 új, megvehető autó', dealerCars.length === 8 && dealerCars.every(m => m.type !== 'bike' && m.price > 0 && m.desc && m.maxRoad > 0 && m.accel > 0));
+  check('egy autó sem ingyenes: minden ár legalább $1000', G.CAR_MODELS.every(m => m.price >= 1000));
+  check('a kezdőautó és a busz indulásból a tiéd (nem kell megvenni)', G.owns(0) && G.owns(G.BUS));
   check('az új autók megvehetők (mindnek van ára és leírása)', G.CAR_MODELS.slice(7).every(m => m.price > 0 && m.desc && m.maxRoad > 0 && m.accel > 0));
   check('8 új szkin van, mind ingyenes', G.SKINS.length === 16 && G.SKINS.slice(8).every((k, i) => !k.price && G.ownsSkin(8 + i)));
   const bi = G.CAR_MODELS.findIndex(m => m.type === 'bike');

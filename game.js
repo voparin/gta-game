@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.52.1';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.53.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -1740,23 +1740,23 @@ const SKINS = [
 ];
 const skinPrice = i => SKINS[i].price || 0;
 const CAR_MODELS = [
-  { name: 'Piros sportkocsi', color: ['#d42020', '#a31515'], len: 72, wid: 36, accel: 420, maxRoad: 620, maxSand: 380, sandDrag: 0.9, fuelUse: 1, price: 0, desc: 'gyors aszfalton' },
+  { name: 'Piros sportkocsi', color: ['#d42020', '#a31515'], len: 72, wid: 36, accel: 420, maxRoad: 620, maxSand: 380, sandDrag: 0.9, fuelUse: 1, price: 1000, desc: 'gyors aszfalton' },
   { name: 'Fekete terepjáró', color: ['#2a2a2a', '#151515'], len: 80, wid: 42, accel: 360, maxRoad: 500, maxSand: 470, sandDrag: 0.35, fuelUse: 1.3, price: 3000, desc: 'homokban is gyors' },
-  { name: 'Sárga taxi', color: ['#f2c230', '#c09010'], len: 74, wid: 36, accel: 380, maxRoad: 560, maxSand: 340, sandDrag: 0.9, fuelUse: 0.7, price: 800, desc: 'takarékos' },
+  { name: 'Sárga taxi', color: ['#f2c230', '#c09010'], len: 74, wid: 36, accel: 380, maxRoad: 560, maxSand: 340, sandDrag: 0.9, fuelUse: 0.7, price: 1000, desc: 'takarékos' },
   { name: 'Kék rakétaautó', color: ['#2f6fd0', '#1f4f9a'], len: 70, wid: 32, accel: 560, maxRoad: 760, maxSand: 330, sandDrag: 1.2, fuelUse: 2, price: 8000, desc: 'nagyon gyors, sokat eszik' },
   { name: 'Zöld pickup', color: ['#3a9a4a', '#257035'], len: 84, wid: 40, accel: 330, maxRoad: 520, maxSand: 420, sandDrag: 0.5, fuelUse: 1.1, price: 1500, desc: 'strapabíró' },
-  { name: 'Zöld busz', type: 'bus', color: ['#1e9e48', '#137a35'], len: 130, wid: 46, accel: 260, maxRoad: 460, maxSand: 300, sandDrag: 0.8, fuelUse: 1.6, price: 0, desc: 'csak a tiéd – nagy és erős' },
+  { name: 'Zöld busz', type: 'bus', color: ['#1e9e48', '#137a35'], len: 130, wid: 46, accel: 260, maxRoad: 460, maxSand: 300, sandDrag: 0.8, fuelUse: 1.6, price: 1000, desc: 'csak a tiéd – nagy és erős' },
   { name: 'Nitró Villám', type: 'nitro', color: ['#6a1fb0', '#3d0f6b'], len: 74, wid: 36, accel: 400, maxRoad: 560, maxSand: 340, sandDrag: 0.9, fuelUse: 1.2, price: 2500,
     nitro: { max: 800, accel: 650, burn: 25, regen: 8 }, desc: '140 km/h, nitróval (Shift / N) 200 km/h' },
   { name: 'Fehér limuzin', type: 'limo', color: ['#f2f2f2', '#c8c8c8'], len: 112, wid: 38, accel: 340, maxRoad: 560, maxSand: 280, sandDrag: 1, fuelUse: 1.5, price: 4000, desc: 'hosszú és elegáns' },
   { name: 'Narancs sportkocsi', color: ['#ff7a1a', '#c85a08'], len: 70, wid: 34, accel: 480, maxRoad: 700, maxSand: 340, sandDrag: 1.1, fuelUse: 1.4, price: 5000, desc: 'nagyon gyors' },
-  { name: 'Rózsaszín kisautó', color: ['#ff8fc8', '#d0609a'], len: 56, wid: 32, accel: 400, maxRoad: 520, maxSand: 330, sandDrag: 0.9, fuelUse: 0.5, price: 600, desc: 'kicsi és takarékos' },
+  { name: 'Rózsaszín kisautó', color: ['#ff8fc8', '#d0609a'], len: 56, wid: 32, accel: 400, maxRoad: 520, maxSand: 330, sandDrag: 0.9, fuelUse: 0.5, price: 1000, desc: 'kicsi és takarékos' },
   { name: 'Szürke furgon', color: ['#8a8f96', '#62676e'], len: 94, wid: 44, accel: 300, maxRoad: 480, maxSand: 380, sandDrag: 0.6, fuelUse: 1.2, price: 1200, desc: 'nagy és erős' },
   { name: 'Mentőautó', type: 'ambulance', color: ['#f5f5f5', '#dadada'], len: 90, wid: 42, accel: 380, maxRoad: 580, maxSand: 340, sandDrag: 0.8, fuelUse: 1.2, price: 2500, desc: 'villogó fényekkel' },
   { name: 'Fekete versenyautó', type: 'racecar', color: ['#1a1a1a', '#e8c020'], len: 76, wid: 34, accel: 600, maxRoad: 800, maxSand: 300, sandDrag: 1.3, fuelUse: 2.2, price: 12000, desc: 'a leggyorsabb' },
   { name: 'Barna dzsip', color: ['#8a6a3a', '#6a4e28'], len: 78, wid: 42, accel: 380, maxRoad: 520, maxSand: 500, sandDrag: 0.25, fuelUse: 1.4, price: 3500, desc: 'a sivatag királya' },
   { name: 'Arany autó', type: 'gold', color: ['#f2c440', '#c8961a'], len: 74, wid: 36, accel: 450, maxRoad: 650, maxSand: 380, sandDrag: 0.9, fuelUse: 1, price: 20000, desc: 'csillogó színarany' },
-  { name: 'Bicikli', type: 'bike', color: ['#e03030', '#222'], len: 40, wid: 14, accel: 260, maxRoad: 150, maxSand: 90, sandDrag: 1.2, fuelUse: 0, price: 100, desc: 'nem kell bele benzin' },
+  { name: 'Bicikli', type: 'bike', color: ['#e03030', '#222'], len: 40, wid: 14, accel: 260, maxRoad: 150, maxSand: 90, sandDrag: 1.2, fuelUse: 0, price: 1000, desc: 'nem kell bele benzin' },
   // ÚJ autók – CSAK a lista végére (ADR-0053 / append-only); a meglévők sorrendje nem változhat
   { name: 'Piros kabrió', color: ['#e02040', '#9a1428'], len: 70, wid: 34, accel: 500, maxRoad: 720, maxSand: 330, sandDrag: 1.1, fuelUse: 1.5, price: 6000, desc: 'gyors és laza' },
   { name: 'Türkiz sportkocsi', color: ['#20c8c8', '#108a8a'], len: 70, wid: 34, accel: 520, maxRoad: 740, maxSand: 330, sandDrag: 1.1, fuelUse: 1.6, price: 7000, desc: 'nagyon gyors aszfalton' },
