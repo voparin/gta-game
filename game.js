@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '0.54.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
+const VERSION = '0.55.0';         // minden kiadásnál léptetni kell (lásd CHANGELOG.md)
 
 // ===== Beállítások =====
 // A pálya végtelen (ADR-0019): nincs széle, a chunkok bármely koordinátán generálódnak.
@@ -656,7 +656,7 @@ function updateRadio() {
 const BEER_PRICE = 2, WINE_PRICE = 3;
 const DRINKS = { beer: { name: 'sör', price: BEER_PRICE, drunk: 15 }, wine: { name: 'bor', price: WINE_PRICE, drunk: 22 } };
 // ===== Robi, a telefon beépített „MI”-je (ADR-0037): kulcsszavas, a játék állását ismerő csevegőpartner – nincs külső szolgáltatás, a játék egy statikus oldal =====
-const phone = { open: false, input: '', log: [], pending: null, t: 0, hits: [], app: 'home', vid: 0, vidT: 0, snake: null, flappy: null };
+const phone = { open: false, input: '', log: [], pending: null, t: 0, hits: [], app: 'home', vid: 0, vidT: 0, snake: null, flappy: null, call: null };
 const PHONE_TIPS = ['Tipp: a szállítási célpontokért pénzt kapsz – kombóban egyre többet!', 'Tipp: a bankban hitelt vehetsz fel, de 20% a díja.', 'Tipp: a Q gombbal háborút indíthatsz – de ne a közelében legyél, ha az atombomba jön!',
   'Tipp: a vonat $4, és 30 mp-enként jön – gyorsabb, mint sétálni.', 'Tipp: házban biztonságban vagy a golyóktól és a tornádótól… a házat leszámítva.', 'Tipp: az iskolában vigyázz a gonosz tanárral, és ne rohangálj!',
   'Tipp: a lovakra nem kell benzin, és a Shift a vágta.', 'Tipp: a kávé kijózanít, a gulyásleves is.', 'Tipp: az űrlényektől futva vagy gyors autóval tudsz elmenekülni.'];
@@ -760,7 +760,7 @@ function drawDroppedPhone(d) {
   if (Math.hypot(d.x - player.x, d.y - player.y) < 160) { ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📱 repedt', d.x, d.y - 24); ctx.textAlign = 'left'; }
 }
 // ===== Telefon-appok (ADR-0041): főképernyő – Robi (csevegés), Játékok (kígyó, repülő), Videók (rövid klipek), Hírek (a játék eseményei) =====
-const PHONE_APPS = [{ id: 'chat', icon: '💬', name: 'Robi' }, { id: 'games', icon: '🎮', name: 'Játékok' }, { id: 'videos', icon: '📺', name: 'Videók' }, { id: 'news', icon: '📰', name: 'Hírek' }];
+const PHONE_APPS = [{ id: 'chat', icon: '💬', name: 'Robi' }, { id: 'games', icon: '🎮', name: 'Játékok' }, { id: 'videos', icon: '📺', name: 'Videók' }, { id: 'news', icon: '📰', name: 'Hírek' }, { id: 'people', icon: '📞', name: 'Hívás' }];
 const PHONE_VIDEOS = [{ title: 'Esti híradó', ch: 0, views: 1203 }, { title: 'Peppa a sárban', ch: 1, views: 88401 }, { title: 'Gólgála: Sivatag FC', ch: 2, views: 5120 },
   { title: 'Nagydíj-összefoglaló', ch: 3, views: 3377 }, { title: 'Tornádó-felvétel', ch: 4, views: 20418 }, { title: 'Az utolsó atombomba', ch: 5, views: 99999 }];
 const newsLog = [];                                 // a játék eseményei: { t, text } – a Hírek app mutatja
@@ -807,19 +807,19 @@ function recordScore(name, g) {                     // a játék végén: legjob
 function openPhone() {
   if (!controllable() || player.inHouse) return false;
   if (!(progress.phone > 0)) { popup('📱 Nincs telefonod – vegyél a telefonboltban (a térképen 📱, a taxi is odavisz)', '#7fe0ff'); return false; }
-  phone.open = true; phone.app = 'home'; phone.input = ''; phone.pending = null;
+  phone.open = true; phone.app = phone.call ? 'call' : 'home'; phone.input = ''; phone.pending = null;   // csörgő / folyamatban lévő hívásnál rögtön a hívás-képernyő
   if (!phone.log.length) phoneSay('ai', 'Szia! Robi vagyok, a telefonod MI-je. 🤖 Kérdezz bármit, vagy mondd: „mit tudsz?”');
   for (const k in keys) keys[k] = false; mouse.down = false;
   return true;
 }
 function closePhone() { phone.open = false; phone.input = ''; }
 function openApp(id) {
-  phone.app = id;
+  phone.app = id; phone.input = '';
   if (id === 'snake') phone.snake = snakeNew();
   if (id === 'flappy') phone.flappy = flappyNew();
   if (id === 'videos') phone.vidT = 0;
 }
-function phoneBack() { phone.app = phone.app === 'snake' || phone.app === 'flappy' ? 'games' : 'home'; phone.input = ''; }
+function phoneBack() { phone.app = phone.app === 'snake' || phone.app === 'flappy' ? 'games' : phone.app === 'call' ? 'people' : 'home'; phone.input = ''; }
 function sendPhone() {
   const txt = phone.input.trim();
   if (!txt || phone.pending) return false;
@@ -829,7 +829,12 @@ function sendPhone() {
 }
 function phoneKey(e) {
   const app = phone.app;
-  if (e.code === 'Escape') { if (app === 'home') closePhone(); else phoneBack(); return; }
+  if (e.code === 'Escape') {
+    if (app === 'call' && phone.call && phone.call.state !== 'on') hangUp(phone.call.state === 'in' ? 'elutasította' : '');   // csörgés közben az Esc = elutasít / megszakít
+    else if (app === 'home') closePhone(); else phoneBack();
+    return;
+  }
+  if (app === 'call') { callKey(e); return; }
   if (app === 'chat') {
     if (e.code === 'Enter') sendPhone();
     else if (e.code === 'Backspace') phone.input = phone.input.slice(0, -1);
@@ -839,6 +844,7 @@ function phoneKey(e) {
   const num = /^(?:Digit|Numpad)([1-9])$/.exec(e.code), n = num ? +num[1] : 0;
   if (app === 'home') { if (n && n <= PHONE_APPS.length) openApp(PHONE_APPS[n - 1].id); }
   else if (app === 'games') { if (n === 1) openApp('snake'); else if (n === 2) openApp('flappy'); }
+  else if (app === 'people') { const q = phonePeers()[n - 1]; if (n && q) startCall(q.id); else if (n && phone.call && n === 9) phone.app = 'call'; }
   else if (app === 'snake') {
     const g = phone.snake, c = e.code;
     if (!g.alive && (c === 'Enter' || c === 'Space')) { phone.snake = snakeNew(); return; }
@@ -859,7 +865,117 @@ function phoneClick(x, y) {
   if (!h) return;
   if (h.close) closePhone(); else if (h.back) phoneBack(); else if (h.app) openApp(h.app);
   else if (h.clip !== undefined) { phone.vid = h.clip; phone.vidT = 0; }
+  else if (h.callId !== undefined) startCall(h.callId);
+  else if (h.toCall) phone.app = 'call';
+  else if (h.accept) acceptCall();
+  else if (h.hang) hangUp(phone.call && phone.call.state === 'in' ? 'elutasította' : '');
+  else if (h.game) startGame();
+  else if (h.cell !== undefined) playCell(h.cell);
   else if (h.flap) { if (phone.flappy.alive) flappyFlap(phone.flappy); else phone.flappy = flappyNew(); }
+}
+// ===== Telefonhívás (ADR-0055): más online játékossal – hívás, szöveges beszélgetés, közös X–O játék; a szerver csak továbbítja =====
+const CALL_RING = 25;                                // ennyi másodpercig csörög
+const TTT_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+function tttWinner(b) {                              // tiszta: 'X' / 'O' / 'draw' / '' (még megy)
+  for (const [a, c, d] of TTT_LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+  return b.every(v => v) ? 'draw' : '';
+}
+function tttNew(me) { return { b: Array(9).fill(''), turn: 'X', me, over: false, win: '', moves: 0 }; }   // 'X' kezd
+function tttPlay(g, c, who) {                        // lépés érvényesítése; igaz, ha megtörtént
+  if (!g || g.over || g.turn !== who || !Number.isInteger(c) || c < 0 || c > 8 || g.b[c]) return false;
+  g.b[c] = who; g.moves++; g.win = tttWinner(g.b); g.over = !!g.win; g.turn = who === 'X' ? 'O' : 'X';
+  return true;
+}
+const phonePeers = () => [...net.others].map(([id, o]) => ({ id, name: String(o.name || '?') })).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 8);
+const phoneSend = (to, o) => netSendRaw({ t: 'ph', to, ...o });
+function callLog(from, text) { const c = phone.call; if (!c) return; c.log.push({ from, text }); if (c.log.length > 40) c.log.shift(); }
+function ringSound() {                               // csörgés (Web Audio)
+  const ac = audioOut(); if (!ac) return;
+  const t = ac.currentTime;
+  for (let i = 0; i < 2; i++) {
+    const o = ac.createOscillator(), g = ac.createGain(), t0 = t + i * 0.22;
+    o.type = 'sine'; o.frequency.setValueAtTime(880, t0);
+    g.gain.setValueAtTime(0.16, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+    o.connect(g); g.connect(radio.out); o.start(t0); o.stop(t0 + 0.2);
+  }
+}
+function startCall(id) {
+  if (!(progress.phone > 0) || !net.online || phone.call) return false;
+  const o = net.others.get(id); if (!o) return false;
+  if (!phoneSend(id, { k: 'call' })) return false;
+  phone.call = { with: id, name: String(o.name || '?'), state: 'out', ring: CALL_RING, beep: 0, age: 0, gone: 0, log: [], game: null };
+  phone.app = 'call'; phone.input = ''; ringSound();
+  return true;
+}
+function acceptCall() {
+  const c = phone.call; if (!c || c.state !== 'in') return false;
+  c.state = 'on'; c.age = 0; phoneSend(c.with, { k: 'accept' }); callLog('sys', 'A hívás felvéve'); return true;
+}
+function hangUp(why = '') {                          // letesz / elutasít / megszakít (a másiknak is szól)
+  const c = phone.call; if (!c) return false;
+  phoneSend(c.with, { k: 'end', r: why });
+  phone.call = null; if (phone.app === 'call') { phone.app = 'people'; phone.input = ''; }
+  return true;
+}
+function sendCallMsg() {
+  const c = phone.call, txt = phone.input.trim();
+  if (!c || c.state !== 'on' || !txt) return false;
+  if (!phoneSend(c.with, { k: 'msg', text: txt })) return false;
+  callLog('me', txt); phone.input = ''; return true;
+}
+function startGame() {
+  const c = phone.call; if (!c || c.state !== 'on' || (c.game && !c.game.over)) return false;
+  if (!phoneSend(c.with, { k: 'game', g: 'start' })) return false;
+  c.game = tttNew('X'); c.game.mine = true; callLog('sys', '🎮 X–O: te vagy az X, te kezdesz'); return true;
+}
+function playCell(i) {
+  const c = phone.call, g = c && c.game;
+  if (!g || c.state !== 'on' || !tttPlay(g, i, g.me)) return false;
+  phoneSend(c.with, { k: 'game', g: 'move', c: i });
+  if (g.over) callLog('sys', g.win === 'draw' ? '🎮 Döntetlen!' : '🎮 Nyertél!');
+  return true;
+}
+function callKey(e) {
+  const c = phone.call; if (!c) { phone.app = 'people'; return; }
+  if (c.state === 'in') { if (e.code === 'Enter') acceptCall(); return; }
+  if (c.state !== 'on') return;
+  if (e.code === 'Enter') sendCallMsg();
+  else if (e.code === 'Backspace') phone.input = phone.input.slice(0, -1);
+  else if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && phone.input.length < 90) phone.input += e.key;
+}
+// a másik játékos telefonüzenete (a szerverről)
+function phoneReceive(msg) {
+  const from = msg.from, name = String(msg.name || '?').slice(0, 16), c = phone.call;
+  if (msg.k === 'call') {
+    const away = !phone.open && (!controllable() || player.inHouse);                       // házban / lebénulva a telefon nem nyitható: ne csörögjön hiába
+    if (c || away || !(progress.phone > 0)) { phoneSend(from, { k: 'end', r: c ? 'foglalt' : away ? 'nem érhető el' : 'nincs telefonja' }); return; }
+    phone.call = { with: from, name, state: 'in', ring: CALL_RING, beep: 0, age: 0, gone: 0, log: [], game: null };
+    ringSound(); popup(`📞 ${name} hív! – P: telefon`, '#7fe0ff');
+    if (phone.open && (phone.app === 'home' || phone.app === 'people')) { phone.app = 'call'; phone.input = ''; }   // gépelés / játék közben nem ugrik el a képernyő (csak a csörgés + felugró jelzi)
+    return;
+  }
+  if (!c || c.with !== from) return;                  // csak annak hiszünk, akivel beszélünk
+  if (msg.k === 'accept' && c.state === 'out') { c.state = 'on'; c.age = 0; callLog('sys', `${c.name} felvette`); popup(`📞 ${c.name} felvette`, '#7f7'); }
+  else if (msg.k === 'end') { popup(`📵 ${c.name} letette${msg.r ? ' (' + String(msg.r).slice(0, 30) + ')' : ''}`, '#f99'); phone.call = null; if (phone.app === 'call') { phone.app = 'people'; phone.input = ''; } }
+  else if (c.state !== 'on') return;
+  else if (msg.k === 'msg') { callLog('them', String(msg.text || '').slice(0, 90)); if (!phone.open || phone.app !== 'call') popup(`💬 ${c.name}: ${String(msg.text || '').slice(0, 40)}`, '#9cf'); }
+  else if (msg.k === 'game' && msg.g === 'start') {
+    if (c.game && !c.game.over && c.game.mine && c.game.moves === 0 && net.id < from) return;   // egyszerre indítottuk: az alacsonyabb azonosítójú marad X (a másik enged); egyébként a másik új játéka felülírja a régit, így sosem csúszik szét a két tábla
+    c.game = tttNew('O'); callLog('sys', `🎮 X–O: ${c.name} az X és kezd, te vagy az O`); if (!phone.open) popup(`🎮 ${c.name} X–O-zni hív`, '#9cf');
+  } else if (msg.k === 'game' && msg.g === 'move' && c.game) {
+    if (tttPlay(c.game, msg.c, c.game.me === 'X' ? 'O' : 'X') && c.game.over) callLog('sys', c.game.win === 'draw' ? '🎮 Döntetlen!' : `🎮 ${c.name} nyert`);
+  }
+}
+function tickCall(dt) {                              // a hívás órája a telefon zárva / nyitva is megy
+  const c = phone.call; if (!c) return;
+  c.age += dt;
+  if (c.state !== 'on') {
+    c.ring -= dt; c.beep -= dt;
+    if (c.state === 'in' && c.beep <= 0) { c.beep = 2.2; if (c.age > 0.1) ringSound(); }
+    if (c.ring <= 0) { const was = c.state; hangUp(was === 'in' ? 'nem vette fel' : ''); popup(was === 'in' ? `📵 Nem vetted fel: ${c.name}` : `📵 ${c.name} nem vette fel`, '#f99'); return; }
+  }
+  c.gone = net.online && net.others.has(c.with) ? 0 : c.gone + dt;
+  if (c.gone > 2) { popup(`📵 Megszakadt a vonal: ${c.name}`, '#f99'); phone.call = null; if (phone.app === 'call') { phone.app = 'people'; phone.input = ''; } }
 }
 function tickPhone(dt) {
   phone.t += dt;
@@ -890,13 +1006,14 @@ function newsLive() {
   return out;
 }
 const ago = t => { const s = Math.max(0, Math.round(clock - t)); return s < 60 ? `${s} mp` : `${Math.round(s / 60)} perc`; };
+function phoneWrap(txt, max) { const out = []; let line = ''; for (let wd of String(txt).split(' ')) { while (wd.length > max) { if (line) { out.push(line); line = ''; } out.push(wd.slice(0, max)); wd = wd.slice(max); } if ((line + ' ' + wd).trim().length > max) { if (line) out.push(line); line = wd; } else line = (line + ' ' + wd).trim(); } if (line) out.push(line); return out.length ? out : ['']; }
 function drawPhone(w, h) {
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, w, h);
   const PW = 360, PH = Math.min(h - 30, 600), px = Math.round((w - PW) / 2), py = Math.round((h - PH) / 2), app = phone.app;
   ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(px - 10, py - 10, PW + 20, PH + 20, 34); ctx.fill();               // a telefon háza
   ctx.fillStyle = '#e9eef5'; ctx.beginPath(); ctx.roundRect(px, py, PW, PH, 26); ctx.fill();                                // kijelző
   ctx.fillStyle = '#2b6cb0'; ctx.beginPath(); ctx.roundRect(px, py, PW, 54, [26, 26, 0, 0]); ctx.fill();
-  const titles = { home: '📱 Főképernyő', chat: '🤖 Robi – MI', games: '🎮 Játékok', snake: '🐍 Kígyó', flappy: '🛩 Repülő', videos: '📺 Videók', news: '📰 Sivatagi Hírek' };
+  const titles = { home: '📱 Főképernyő', chat: '🤖 Robi – MI', games: '🎮 Játékok', snake: '🐍 Kígyó', flappy: '🛩 Repülő', videos: '📺 Videók', news: '📰 Sivatagi Hírek', people: '📞 Hívás', call: '📞 Beszélgetés' };
   phone.hits = [{ x: px + PW - 40, y: py + 8, w: 34, h: 38, close: true }];
   ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'left';
   if (app !== 'home') { phone.hits.push({ x: px + 6, y: py + 8, w: 38, h: 38, back: true }); ctx.fillText('◀', px + 16, py + 33); ctx.fillText(titles[app], px + 52, py + 33); }
@@ -906,11 +1023,11 @@ function drawPhone(w, h) {
   if (app === 'home') {                                                                                                       // 2×2 app-ikon
     PHONE_APPS.forEach((a, i) => {
       const bx = px + 22 + (i % 2) * 160, by = cy0 + 20 + ((i / 2) | 0) * 150, bw = 146, bh = 130;
-      ctx.fillStyle = ['#3b82f6', '#8b5cf6', '#ef4444', '#10b981'][i]; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 18); ctx.fill();
+      ctx.fillStyle = ['#3b82f6', '#8b5cf6', '#ef4444', '#10b981', '#f59e0b'][i]; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 18); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '46px sans-serif'; ctx.fillText(a.icon, bx + bw / 2, by + 62); ctx.font = 'bold 16px sans-serif'; ctx.fillText(`${i + 1}: ${a.name}`, bx + bw / 2, by + 106); ctx.textAlign = 'left';
       phone.hits.push({ x: bx, y: by, w: bw, h: bh, app: a.id });
     });
-    ctx.fillStyle = '#6b7280'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('1–4 vagy kattintás: app megnyitása · Esc: bezár', px + PW / 2, py + PH - 12); ctx.textAlign = 'left';
+    ctx.fillStyle = '#6b7280'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('1–5 vagy kattintás: app megnyitása · Esc: bezár', px + PW / 2, py + PH - 12); ctx.textAlign = 'left';
   } else if (app === 'chat') {
     const wrap = (txt, max) => { const out = []; let line = ''; for (const wd of txt.split(' ')) { if ((line + ' ' + wd).trim().length > max) { if (line) out.push(line); line = wd; } else line = (line + ' ' + wd).trim(); } if (line) out.push(line); return out; };
     const msgs = [...phone.log]; if (phone.pending) msgs.push({ from: 'ai', text: 'gépel…' });
@@ -928,6 +1045,77 @@ function drawPhone(w, h) {
     const shown = phone.input.length > 28 ? '…' + phone.input.slice(-27) : phone.input;
     ctx.fillText(shown + (Math.floor(phone.t * 2) % 2 ? '|' : ''), px + 26, py + PH - 29);
     ctx.fillStyle = '#a0aec0'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Enter: küldés · Esc: vissza', px + PW / 2, py + PH - 4); ctx.textAlign = 'left';
+  } else if (app === 'people') {
+    const peers = phonePeers(), c = phone.call;
+    ctx.fillStyle = '#1a202c'; ctx.font = 'bold 15px sans-serif';
+    if (!net.online) { ctx.font = '14px sans-serif'; ctx.fillStyle = '#6b7280'; phoneWrap('Nincs kapcsolat a többiekkel – hívni csak online (többjátékos) módban lehet, a játék saját szerveréről.', 38).forEach((ln, k) => ctx.fillText(ln, px + 22, cy0 + 24 + k * 19)); }
+    else {
+      let y = cy0 + 6;
+      if (c) { ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.roundRect(px + 18, y, PW - 36, 40, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(`9: ▶ Folyamatban: ${c.name}`, px + 30, y + 26); phone.hits.push({ x: px + 18, y, w: PW - 36, h: 40, toCall: true }); y += 50; }
+      ctx.fillStyle = '#1a202c'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(peers.length ? 'Kit hívsz? (online játékosok)' : 'Most nincs más játékos online.', px + 22, y + 16); y += 30;
+      peers.forEach((q, i) => {
+        ctx.fillStyle = c ? '#cbd5e0' : '#3b82f6'; ctx.beginPath(); ctx.roundRect(px + 18, y, PW - 36, 40, 12); ctx.fill();
+        ctx.fillStyle = c ? '#6b7280' : '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(`${i + 1}: 📞 ${q.name}`, px + 30, y + 26);
+        if (!c) phone.hits.push({ x: px + 18, y, w: PW - 36, h: 40, callId: q.id });
+        y += 48;
+      });
+    }
+    ctx.fillStyle = '#6b7280'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('szám vagy kattintás: hívás · Esc: vissza', px + PW / 2, py + PH - 12); ctx.textAlign = 'left';
+  } else if (app === 'call') {
+    const c = phone.call;
+    if (!c) { ctx.fillStyle = '#6b7280'; ctx.font = '15px sans-serif'; ctx.fillText('Nincs hívás.', px + 22, cy0 + 30); }
+    else if (c.state !== 'on') {                                                                                             // csörög: kimenő / bejövő
+      ctx.fillStyle = '#1a202c'; ctx.textAlign = 'center'; ctx.font = '64px sans-serif'; ctx.fillText('📞', px + PW / 2, cy0 + 90);
+      ctx.font = 'bold 22px sans-serif'; ctx.fillText(c.name, px + PW / 2, cy0 + 140);
+      ctx.font = '16px sans-serif'; ctx.fillStyle = '#6b7280'; ctx.fillText(c.state === 'in' ? 'hív téged…' : 'csörög…', px + PW / 2, cy0 + 168);
+      let by = cy0 + 210;
+      if (c.state === 'in') { ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.roundRect(px + 40, by, PW - 80, 50, 14); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('✅ Felvesz (Enter)', px + PW / 2, by + 32); phone.hits.push({ x: px + 40, y: by, w: PW - 80, h: 50, accept: true }); by += 64; }
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.roundRect(px + 40, by, PW - 80, 50, 14); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif';
+      ctx.fillText(c.state === 'in' ? '❌ Elutasít (Esc)' : '📵 Megszakít (Esc)', px + PW / 2, by + 32); phone.hits.push({ x: px + 40, y: by, w: PW - 80, h: 50, hang: true });
+      ctx.textAlign = 'left';
+    } else {                                                                                                                 // beszélgetés
+      const m = Math.floor(c.age / 60), sec = Math.floor(c.age % 60);
+      ctx.fillStyle = '#1a202c'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(`📞 ${c.name}`, px + 18, cy0 + 12);
+      ctx.fillStyle = '#6b7280'; ctx.font = '13px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`${m}:${String(sec).padStart(2, '0')}`, px + PW - 18, cy0 + 12); ctx.textAlign = 'left';
+      let top = cy0 + 24;
+      const g = c.game;
+      if (g) {                                                                                                               // X–O tábla
+        const cs = 52, gx = px + 22, gy = top;
+        for (let i = 0; i < 9; i++) {
+          const bx = gx + (i % 3) * (cs + 4), by = gy + ((i / 3) | 0) * (cs + 4), mine = g.turn === g.me && !g.over && !g.b[i];
+          ctx.fillStyle = mine ? '#dbeafe' : '#fff'; ctx.beginPath(); ctx.roundRect(bx, by, cs, cs, 8); ctx.fill();
+          if (g.b[i]) { ctx.fillStyle = g.b[i] === 'X' ? '#2563eb' : '#dc2626'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(g.b[i], bx + cs / 2, by + 38); ctx.textAlign = 'left'; }
+          else if (mine) phone.hits.push({ x: bx, y: by, w: cs, h: cs, cell: i });
+        }
+        ctx.fillStyle = '#1a202c'; ctx.font = 'bold 15px sans-serif';
+        const st = g.over ? (g.win === 'draw' ? 'Döntetlen!' : g.win === g.me ? '🏆 Nyertél!' : '😞 Vesztettél') : g.turn === g.me ? 'Te jössz!' : `${c.name} jön…`;
+        ctx.fillText('X–O', px + 200, gy + 22); ctx.font = '14px sans-serif'; ctx.fillText(`Te: ${g.me}`, px + 200, gy + 48); ctx.fillText(st, px + 200, gy + 74);
+        top += 3 * (cs + 4) + 8;
+      }
+      const bottom = py + PH - 108;                                                                                          // üzenetek: alulról felfelé
+      ctx.font = '14px sans-serif'; let y = bottom;
+      for (let i = c.log.length - 1; i >= 0 && y > top + 20; i--) {
+        const l = c.log[i];
+        if (l.from === 'sys') { y -= 22; ctx.fillStyle = '#6b7280'; ctx.font = 'italic 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(l.text, px + PW / 2, y + 14); ctx.textAlign = 'left'; ctx.font = '14px sans-serif'; continue; }
+        const lines = phoneWrap(l.text, 30), bh = lines.length * 18 + 12, bw = 250, bx = l.from === 'me' ? px + PW - bw - 14 : px + 14;
+        y -= bh + 6;
+        ctx.fillStyle = l.from === 'me' ? '#3b82f6' : '#fff'; ctx.beginPath(); ctx.roundRect(bx, y, bw, bh, 12); ctx.fill();
+        ctx.fillStyle = l.from === 'me' ? '#fff' : '#1a202c'; lines.forEach((ln, k) => ctx.fillText(ln, bx + 12, y + 18 + k * 18));
+      }
+      const gb = !g || g.over;                                                                                               // gombok: játék indítása, letesz
+      ctx.fillStyle = gb ? '#8b5cf6' : '#cbd5e0'; ctx.beginPath(); ctx.roundRect(px + 14, py + PH - 100, 150, 34, 12); ctx.fill();
+      ctx.fillStyle = gb ? '#fff' : '#6b7280'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🎮 X–O játék', px + 89, py + PH - 78);
+      if (gb) phone.hits.push({ x: px + 14, y: py + PH - 100, w: 150, h: 34, game: true });
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.roundRect(px + PW - 164, py + PH - 100, 150, 34, 12); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText('📵 Letesz', px + PW - 89, py + PH - 78); ctx.textAlign = 'left';
+      phone.hits.push({ x: px + PW - 164, y: py + PH - 100, w: 150, h: 34, hang: true });
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(px + 12, py + PH - 54, PW - 24, 38, 19); ctx.fill();            // beviteli sor
+      ctx.strokeStyle = '#cbd5e0'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#1a202c'; ctx.font = '15px sans-serif';
+      const shown = phone.input.length > 28 ? '…' + phone.input.slice(-27) : phone.input;
+      ctx.fillText(shown + (Math.floor(phone.t * 2) % 2 ? '|' : ''), px + 26, py + PH - 29);
+      ctx.fillStyle = '#a0aec0'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Enter: küldés · Esc: vissza (a hívás megy tovább)', px + PW / 2, py + PH - 4); ctx.textAlign = 'left';
+    }
   } else if (app === 'games') {
     ctx.fillStyle = '#1a202c'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('Válassz játékot:', px + 22, cy0 + 16);
     [['snake', '🐍', 'Kígyó', 'nyilak / WASD'], ['flappy', '🛩', 'Repülő', 'Space / kattintás']].forEach(([id, ic, nm, hint], i) => {
@@ -3390,6 +3578,7 @@ function netReceive(text) {                         // a szerver üzenetei: hell
     else if (account.open) account.msg = msg.msg;
     else openAccount(account.mode, msg.msg);
   }
+  if (msg.t === 'ph') { phoneReceive(msg); return; }
   if (msg.t === 'hit') { pvpReceive(msg); return; }
   if (msg.t === 'frag') { player.kills++; earn(PVP_BOUNTY, 'játékos'); popup(`🎯 Kiiktattad: ${String(msg.name || '?').slice(0, 16)} (+$${PVP_BOUNTY})`, '#7f7'); return; }
   if (msg.t === 'players' && Array.isArray(msg.list)) {
@@ -6032,6 +6221,7 @@ const HELP_PAGES = [
     ['Robi', 'csevegő (Enter: küldés): kulcsszavakra válaszol, jelölhet a térképen, taxit hívhat'],
     ['Játékok', 'kígyó (nyilak / WASD), flappy (Space); a rekordokat menti'],
     ['Videók, hírek', 'rövid videók és a játék eseményeinek híre'],
+    ['Hívás', 'online játékost hívhatsz: szöveges beszélgetés és közös X–O játék; csörgéskor P: telefon, Enter: felvesz, Esc: elutasít'],
     ['O', 'telefon eldobása – a kijelzője összetörik; E: felvétel; javítás a telefonboltban'],
   ] },
   { title: '👽 Különleges események', lines: [
@@ -6719,6 +6909,7 @@ function frame(now) {
   if (school.open) tickSchool(dt);                  // az óra ideje szünetben is telik (a tanár nem vár)
   if (tv.open) tv.t += dt;                          // a műsor megy, a játék áll
   if (phone.open) tickPhone(dt);                    // Robi válaszol, a játék áll
+  tickCall(dt);                                     // a telefonhívás órája (csörgés, vonal) zárt telefonnál is megy
   render();
   requestAnimationFrame(frame);
 }

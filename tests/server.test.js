@@ -2,7 +2,7 @@
 // A többjátékos szerver tesztje (ADR-0044): elindítja a szervert egy szabad porton, két WebSocket-klienssel
 // ellenőrzi, hogy kiszolgálja a játékot, és a játékosok látják egymás helyzetét.
 // Futtatás: node tests/server.test.js   (Node 22+, a beépített WebSocket-kliens miatt)
-const { createServer, encodeFrame, decodeFrames, cleanState, fileStore, normName, nameId, googleVerifier, GOOGLE_CLIENT_ID } = require('../server.js');
+const { createServer, encodeFrame, decodeFrames, cleanState, cleanPhone, fileStore, normName, nameId, googleVerifier, GOOGLE_CLIENT_ID } = require('../server.js');
 const crypto = require('crypto');
 // kamu Google: saját kulcspárral aláírt azonosító-jegyek (a valódi Google-t a teszt nem hívja)
 const { publicKey: G_PUB, privateKey: G_PRIV } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -172,6 +172,36 @@ const until = async (cond, ms = 3000) => { const end = Date.now() + ms; while (D
   for (let i = 0; i < 60; i++) sh.ws.send(JSON.stringify({ t: 'hit', to: vi.id, dmg: 1 })); await wait(300);
   check('másodpercenként legfeljebb 30 találatot fogad el (kéréssel ne lehessen elárasztani)', vi.got.length - dm <= 31);
   sh.ws.close(); vi.ws.close(); await until(() => players.size === 1, 3000);
+  // ---- telefon (ADR-0055): hívás, üzenet, közös játék továbbítása ----
+  check('a telefon-szűrő: ismeretlen fajtát és hibás lépést eldob', cleanPhone({ k: 'hack' }) === null && cleanPhone({ k: 'game', g: 'move', c: 9 }) === null && cleanPhone({ k: 'game', g: 'move', c: -1 }) === null && cleanPhone(null) === null);
+  check('a telefon-szűrő: a szöveget rövidíti, a <>-t és az üreset kiszűri', cleanPhone({ k: 'msg', text: '<b>' + 'a'.repeat(200) }).text.length === 90 && !cleanPhone({ k: 'msg', text: '<b>' + 'a'.repeat(200) }).text.includes('<') && cleanPhone({ k: 'msg', text: '   ' }) === null);
+  check('a telefon-szűrő: a lépés egész szám', cleanPhone({ k: 'game', g: 'move', c: 4.7 }).c === 4 && cleanPhone({ k: 'game', g: 'start' }).g === 'start' && cleanPhone({ k: 'call' }).k === 'call');
+  const mkp = () => { const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`), c = { ws, id: 0, got: [] }; ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.t === 'hello') c.id = m.id; if (m.t === 'ph') c.got.push(m); }; return c; };
+  const pa = mkp(), pb = mkp(), pc = mkp(); await until(() => pa.id && pb.id && pc.id);
+  const ph = (c, o) => c.ws.send(JSON.stringify({ t: 'ph', ...o }));
+  const stp = (c, name) => c.ws.send(JSON.stringify({ t: 'state', s: { name, x: 1, y: 1, a: 0 } }));
+  ph(pa, { to: pb.id, k: 'call' }); await wait(150);
+  check('állapot (név) nélkül nem lehet hívni', pb.got.length === 0);
+  stp(pa, 'Anna'); stp(pb, 'Béla'); stp(pc, 'Cili'); await wait(150);
+  ph(pa, { to: pb.id, k: 'call' }); await until(() => pb.got.length >= 1);
+  check('a hívás eljut a másik játékoshoz a hívó (fiókból jövő) nevével', pb.got[0] && pb.got[0].k === 'call' && pb.got[0].from === pa.id && pb.got[0].name === 'Vendég ' + pa.id);
+  ph(pb, { to: pa.id, k: 'accept' }); await until(() => pa.got.length >= 1);
+  check('a felvétel visszajut a hívóhoz', pa.got[0] && pa.got[0].k === 'accept' && pa.got[0].from === pb.id);
+  ph(pa, { to: pb.id, k: 'msg', text: 'Szia Béla!' }); await until(() => pb.got.length >= 2);
+  check('az üzenet megérkezik', pb.got[1] && pb.got[1].k === 'msg' && pb.got[1].text === 'Szia Béla!');
+  ph(pa, { to: pb.id, k: 'game', g: 'move', c: 4 }); await until(() => pb.got.length >= 3);
+  check('a játéklépés megérkezik', pb.got[2] && pb.got[2].g === 'move' && pb.got[2].c === 4);
+  const nb = pb.got.length; ph(pa, { to: pb.id, k: 'game', g: 'move', c: 99 }); ph(pa, { to: pb.id, k: 'hack' }); ph(pa, { to: pa.id, k: 'call' }); ph(pa, { to: 99999, k: 'call' }); await wait(200);
+  check('hibás lépés, ismeretlen fajta, saját magának küldés és ismeretlen címzett nem jut át', pb.got.length === nb && pa.got.length === 1);
+  check('harmadik játékos nem kap a másik kettő beszélgetéséből', pc.got.length === 0);
+  const nc = pb.got.length; ph(pa, { to: pb.id, k: 'call' }); await wait(200);
+  check('ugyanannak a játékosnak 4 mp-en belül nem csörög újra (csörgetés ellen)', pb.got.length === nc);
+  await wait(1100); const nb2 = pb.got.length;
+  for (let i = 0; i < 40; i++) ph(pa, { to: pb.id, k: 'msg', text: 'x' + i }); await wait(300);
+  check('másodpercenként legfeljebb 8 telefonüzenetet továbbít (árasztás ellen)', pb.got.length - nb2 <= 8 && pb.got.length - nb2 >= 1);
+  ph(pa, { to: pb.id, k: 'end', r: 'kész' }); ph(pa, { to: pb.id, k: 'game', g: 'move', c: 1 }); await until(() => pb.got.some(m => m.k === 'end'));
+  check('a chat-korlát telítettsége után is átmegy a letevés és a játéklépés', pb.got.some(m => m.k === 'end' && m.r === 'kész') && pb.got.some(m => m.k === 'game' && m.c === 1));
+  pa.ws.close(); pb.ws.close(); pc.ws.close(); await until(() => players.size === 1, 3000);
   const status = await (await fetch(base + '/status')).json();
   check('a /status kiírja, hányan játszanak', status.players === 1);
   b.ws.close(); await wait(100);

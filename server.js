@@ -13,6 +13,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const TICK_MS = 100;                 // ennyi időnként küldi szét mindenki helyzetét
 // ezekről a weboldalakról is lehet csatlakozni (a saját címén túl): a GitHub Pages-en futó játék
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://voparin.github.io').split(',').map(s => s.trim()).filter(Boolean);
+const PH_KINDS = new Set(['call', 'accept', 'end', 'msg', 'game']), PH_PER_SEC = 8, PH_HARD_PER_SEC = 40, PH_CALL_GAP_MS = 4000;   // telefon (ADR-0055): a hívás üzenetfajtái, másodpercenkénti korlát
 const MAX_PLAYERS = 32, MAX_MSG = 60000, IDLE_MS = 15000, MAX_BACKLOG = 64 * 1024;   // a lassú / nem olvasó kliens kidobása (ne nőjön a memória)
 
 // egy játékos állapotának szűrése (a kliensre nem bízunk semmit)
@@ -26,6 +27,20 @@ function cleanState(s) {
     shirt: str(s.shirt, 9), head: str(s.head, 9), legs: str(s.legs, 9), hat: str(s.hat, 9), hp: num(s.hp, 0, 100), dead: !!s.dead,
     shout: str(s.shout, 24), shoutT: num(s.shoutT, 0, 1e13),   // beszólás (ADR-0054): rövid szöveg + időbélyeg; a str() kiszűri a vezérlőket és a <>-t
   };
+}
+
+// telefonüzenet szűrése (ADR-0055): csak ismert fajta, rövid szöveg, a lépés 0–8 egész szám
+function cleanPhone(m) {
+  if (!m || !PH_KINDS.has(m.k)) return null;
+  const o = { k: m.k };
+  if (m.k === 'msg') { o.text = str(m.text, 90); if (!o.text.trim()) return null; }
+  else if (m.k === 'end') o.r = str(m.r, 30);
+  else if (m.k === 'game') {
+    if (m.g === 'start') o.g = 'start';
+    else if (m.g === 'move') { const c = Math.floor(+m.c); if (!(c >= 0 && c <= 8)) return null; o.g = 'move'; o.c = c; }
+    else return null;
+  }
+  return o;
 }
 
 // ===== Játékosprofilok (ADR-0047): név + jelszó, a mentés a szerveren =====
@@ -262,6 +277,20 @@ function createServer(store = defaultStore(), verifyGoogle = googleVerifier()) {
     p.hitBy = null; p.lastFrag = now;
     k.send({ t: 'frag', name: p.state ? p.state.name : '?' });
   }
+  // telefon (ADR-0055): hívás / üzenet / közös játék továbbítása egy másik játékosnak; a szerver nem tárol semmit, csak szűr és korlátoz
+  function phoneRelay(p, msg) {
+    const now = Date.now(); p.phT = p.phT.filter(t => now - t < 1000);
+    const q = players.get(Math.floor(+msg.to)), o = cleanPhone(msg);
+    if (!p.state || !q || q === p || !q.send || !q.state || !o) return;
+    // a csörgés és a chat szigorúan korlátozott; a letevés / felvétel / játéklépés nem veszhet el (de összesen ez is korlátos)
+    if (p.phT.length >= (o.k === 'call' || o.k === 'msg' ? PH_PER_SEC : PH_HARD_PER_SEC)) return;
+    if (o.k === 'call') {                                                           // ugyanannak egy hívás / PH_CALL_GAP_MS (ne csörögtethesse folyamatosan)
+      if (now - (p.callAt.get(q.id) || 0) < PH_CALL_GAP_MS) return;
+      p.callAt.set(q.id, now); if (p.callAt.size > 64) p.callAt.clear();
+    }
+    p.phT.push(now);
+    q.send({ t: 'ph', from: p.id, name: p.state.name, ...o });
+  }
   const server = http.createServer((req, res) => {
     const url = (req.url || '/').split('?')[0], file = FILES[url];
     if (url === '/status') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ players: players.size })); return; }
@@ -279,7 +308,7 @@ function createServer(store = defaultStore(), verifyGoogle = googleVerifier()) {
     sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
     sock.setNoDelay(true);
     const ip = String(req.headers['x-forwarded-for'] || sock.remoteAddress || '').split(',').pop().trim();   // az utolsó elem a Cloud Run által látott cím (az elejét a kliens írhatja)
-    const id = nextId++, p = { sock, state: null, seen: Date.now(), user: null, tries: [], lastSave: 0, ip, hits: [], hitBy: null, lastFrag: 0, send: null };
+    const id = nextId++, p = { sock, state: null, seen: Date.now(), user: null, tries: [], lastSave: 0, ip, hits: [], hitBy: null, lastFrag: 0, phT: [], callAt: new Map(), send: null };
     players.set(id, p);
     const send = obj => { const f = encodeFrame(JSON.stringify(obj)); if (f && !sock.destroyed) sock.write(f); };
     p.send = send; p.id = id;
@@ -314,6 +343,7 @@ function createServer(store = defaultStore(), verifyGoogle = googleVerifier()) {
           acc.save(p.user.id, msg.progress).then(r => send({ t: 'saved', ...r })).catch(e => { console.error('mentési hiba', e.message); send({ t: 'saved', ok: false }); });
         } else if (msg && msg.t === 'hit') combatHit(p, msg);
         else if (msg && msg.t === 'frag') combatFrag(p, msg);
+        else if (msg && msg.t === 'ph') phoneRelay(p, msg);
         else if (msg && msg.t === 'logout') p.user = null;
       }
     });
@@ -338,7 +368,7 @@ function createServer(store = defaultStore(), verifyGoogle = googleVerifier()) {
   return { server, players };
 }
 
-module.exports = { createServer, encodeFrame, decodeFrames, cleanState, fileStore, accounts, normName, nameId, googleVerifier, GOOGLE_CLIENT_ID };
+module.exports = { createServer, encodeFrame, decodeFrames, cleanState, cleanPhone, fileStore, accounts, normName, nameId, googleVerifier, GOOGLE_CLIENT_ID };
 
 if (require.main === module) {
   const port = +process.env.PORT || 8080;

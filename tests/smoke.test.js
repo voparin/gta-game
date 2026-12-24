@@ -44,7 +44,7 @@ eval(src + `
   set missions(v){missionsEnabled=v}, VERSION, sanitizeProgress, FUEL_PRICE, BUS, selectCar, race, racePosition, RACE_PRIZES,
   set races(v){racesEnabled=v}, busStopsIn, spawnCityBus, BUS_DWELL, STOP_SPACING, BUS_FARE, busSchedule, BUS_INTERVAL, nearestBusStop, canvas, dispatchBus, bank, LOAN_MIN, LOAN_MAX, LOAN_FEE, FACTORY_WAGE, WAGE_PERIOD, BOX_SIZE, BELT, bombs, bombInv, BOMB_FUSE, BOMB_RADIUS, BOMB_MAX, BOMB_REGEN, get taxi(){return taxi}, get taxiTrip(){return taxiTrip}, taxiMenu, TAXI_FARE, taxiDestinations, nearestStation, stationCache, STATION_CACHE_MAX, raiseWanted,
   get message(){return message}, parkingLot, lotsIn, RENT_PRICE, RENTAL_MODEL, HU_FLAG, rentedLots, donate, DONATE_MIN, DONATE_MAX, homelessSpot, housesIn, collideTest: o => collide(o),
-  get tornado(){return tornado}, set tornado(v){tornado=v}, spawnTornado, destroyedHouses, set tornadoes(v){tornadoEnabled=v}, TORNADO_CORE, TORNADO_CHASE, horsesIn, nearestHorse, usedHorses, droppedHorses, fish, spawnFishSchool, updateFish, FISH_COUNT, FISH_SCARE, sharks, spawnShark, updateSharks, hurtShark, playerSwimming, SHARK_BITE, SHARK_HP, SHARK_BOUNTY, SHARK_SIGHT, SHARK_COUNT, set sharksOn(v){sharksEnabled=v}, inSea, inWater, seaRadius, SEA_X, SEA_Y, SEA_R, boatsIn, shipPose, SHIP_COUNT, nearestBoat, mountBoat, leaveBoat, droppedBoats, usedBoats, BOAT_MODEL, SWIM_TIME, SINK_TIME, drawBoat, respawn, wreckable, openAccount, pvpShot, pvpBlast, pvpReceive, PVP_BOUNTY, onlinePlayers, help, HELP_PAGES, toggleHelp, helpKey, googleCredential, loadGoogle, gsi, GOOGLE_CLIENT_ID, saveProgress, chooseProgress, account, applyProfile, submitAccount, playAsGuest, logout, netSaveNow, netSendRaw, TOKEN_KEY, netSend, net, netConnect, netReceive, netState, updateNet, NET_SEND, TROLLEY_FARE, TROLLEY_OFFSET, TROLLEY_INTERVAL, trolleyRoad, trolleyStopsIn, nearestTrolleyStop, spawnTrolley, dispatchTrolley, trolleySchedule, WEAPONS, arsenal, cycleWeapon, fireWeapon, nukeDevices, callOwnPlane, curWeapon, NUKE_FUSE, MISSILE_MAX_RANGE, OWN_PLANE_CD, dropPhone, pickUpPhone, nearestDroppedPhone, crackText, DROPPED_PHONE_MAX, explode, phoneBack, openApp, phoneClick, snakeNew, snakeStep, snakeSteer, snakeFood, SNAKE_N, SNAKE_STEP, flappyNew, flappyFlap, flappyStep, FLAP_H, FLAP_GAP, FLAP_SPACE, FLAP_BIRD_X, PHONE_APPS, PHONE_VIDEOS, newsLog, addNews, newsLive, downtown, planeCrash, callArmy, ARMY_JOIN, ARMY_SIZE, ARMY_TANKS, ARMY_REINFORCE, ARMY_FOLLOW, RESPAWN_SHIELD, WAR_RESPAWN_DIST, WAR_RESPAWN_RANGE, PLANE_MISSILES, PLANE_ATOMS, ATOM_FALL, PLAYER_MISSILE_RANGE, PLANE_WEAPONS, cyclePlaneWeapon, dropWarMissiles, planes, bombers, airBombs, spawnParkedPlane, sendBomber, mountPlane, leavePlane, nearestPlane, PLANE_MIN, PLANE_MAX, PLANE_LAND, PLANE_AMMO, BOMBER_EVERY, AIRBOMB_FALL, AIRBOMB_RADIUS, phone, robiReply, openPhone, closePhone, sendPhone, tickPhone, norm, compass, PHONE_ITEMS, missiles, garrison, get occupation(){return occupation}, launchMissile, missileImpact, startOccupation, endOccupation, updateOccupation, MISSILE_EVERY, MISSILE_FLIGHT, MISSILE_RADIUS, MISSILE_HOUSES, OCCUPY_TIME, GARRISON, LIBERATE_BOUNTY, OCCUPY_RADIUS, callWar, WAR_REINFORCE, WAR_TANKS, TANK_HP, TANK_BOUNTY, TANK_RELOAD, TANK_REINFORCE, NUKE_WARN, NUKE_KILL, NUKE_RADIUS, NUKE_HOUSES, warShells, craters, get nukeFx(){return nukeFx}, set nukeFx(v){nukeFx=v}, nuke, spawnSoldier, callWar, get war(){return war}, soldiers, fallen, warClock, startWar, endWar, shell, killSoldier, set warsOn(v){warsEnabled=v}, WAR_FIRST, WAR_LIFE, WAR_SOLDIERS, SOLDIER_HP, SOLDIER_BOUNTY, WAR_GAP_MIN, indoor, pickErrand, houseService, updateIndoor, set errands(v){errandsEnabled=v}, AI_REFUEL_BELOW, AI_FUEL_FLOOR, AI_FUEL_USE, ERRAND_EVERY, ERRAND_TIMEOUT, stationsIn, trainPose, nextTrainIn, getTrain, trainsIn, railStopsIn, onPlatform, TRAIN_FARE, TRAIN_DWELL, TRAIN_PERIOD, STOP_SPACE, STOP_X0, RAIL_Y0, RAIL_SPACE, RAIL_GAP, TRAIN_LEN, PLATFORM, set trainShift(v){trainShift=v}, hpFraction, ESCAPE_SPOT, HORROR_KILLS, DEMO_HIT, DEMO_HP, MAX_DEMOS, aliens, alienClock, spawnAliens, shootAlien, set aliensOn(v){aliensEnabled=v}, ALIEN_INTERVAL, ALIEN_COUNT, ALIEN_SPEED, ALIEN_CHASE_TIME, ALIEN_BOUNTY, ABDUCT_TIME, MOON_TERM, CHEAT_MONEY, HORSE_CELL, HORSE_TROT, HORSE_GALLOP, skidMarks, doorOf, ROOM_W, ROOM_H, furnitureOf, destroyHouse, interactionPrompt, roomLayout, enterHouse, exitHouse,
+  get tornado(){return tornado}, set tornado(v){tornado=v}, spawnTornado, destroyedHouses, set tornadoes(v){tornadoEnabled=v}, TORNADO_CORE, TORNADO_CHASE, horsesIn, nearestHorse, usedHorses, droppedHorses, fish, spawnFishSchool, updateFish, FISH_COUNT, FISH_SCARE, sharks, spawnShark, updateSharks, hurtShark, playerSwimming, SHARK_BITE, SHARK_HP, SHARK_BOUNTY, SHARK_SIGHT, SHARK_COUNT, set sharksOn(v){sharksEnabled=v}, inSea, inWater, seaRadius, SEA_X, SEA_Y, SEA_R, boatsIn, shipPose, SHIP_COUNT, drawPhone, phoneReceive, startCall, acceptCall, hangUp, sendCallMsg, startGame, playCell, tickCall, tttWinner, tttNew, tttPlay, phonePeers, phoneKey, CALL_RING, phoneWrap, nearestBoat, mountBoat, leaveBoat, droppedBoats, usedBoats, BOAT_MODEL, SWIM_TIME, SINK_TIME, drawBoat, respawn, wreckable, openAccount, pvpShot, pvpBlast, pvpReceive, PVP_BOUNTY, onlinePlayers, help, HELP_PAGES, toggleHelp, helpKey, googleCredential, loadGoogle, gsi, GOOGLE_CLIENT_ID, saveProgress, chooseProgress, account, applyProfile, submitAccount, playAsGuest, logout, netSaveNow, netSendRaw, TOKEN_KEY, netSend, net, netConnect, netReceive, netState, updateNet, NET_SEND, TROLLEY_FARE, TROLLEY_OFFSET, TROLLEY_INTERVAL, trolleyRoad, trolleyStopsIn, nearestTrolleyStop, spawnTrolley, dispatchTrolley, trolleySchedule, WEAPONS, arsenal, cycleWeapon, fireWeapon, nukeDevices, callOwnPlane, curWeapon, NUKE_FUSE, MISSILE_MAX_RANGE, OWN_PLANE_CD, dropPhone, pickUpPhone, nearestDroppedPhone, crackText, DROPPED_PHONE_MAX, explode, phoneBack, openApp, phoneClick, snakeNew, snakeStep, snakeSteer, snakeFood, SNAKE_N, SNAKE_STEP, flappyNew, flappyFlap, flappyStep, FLAP_H, FLAP_GAP, FLAP_SPACE, FLAP_BIRD_X, PHONE_APPS, PHONE_VIDEOS, newsLog, addNews, newsLive, downtown, planeCrash, callArmy, ARMY_JOIN, ARMY_SIZE, ARMY_TANKS, ARMY_REINFORCE, ARMY_FOLLOW, RESPAWN_SHIELD, WAR_RESPAWN_DIST, WAR_RESPAWN_RANGE, PLANE_MISSILES, PLANE_ATOMS, ATOM_FALL, PLAYER_MISSILE_RANGE, PLANE_WEAPONS, cyclePlaneWeapon, dropWarMissiles, planes, bombers, airBombs, spawnParkedPlane, sendBomber, mountPlane, leavePlane, nearestPlane, PLANE_MIN, PLANE_MAX, PLANE_LAND, PLANE_AMMO, BOMBER_EVERY, AIRBOMB_FALL, AIRBOMB_RADIUS, phone, robiReply, openPhone, closePhone, sendPhone, tickPhone, norm, compass, PHONE_ITEMS, missiles, garrison, get occupation(){return occupation}, launchMissile, missileImpact, startOccupation, endOccupation, updateOccupation, MISSILE_EVERY, MISSILE_FLIGHT, MISSILE_RADIUS, MISSILE_HOUSES, OCCUPY_TIME, GARRISON, LIBERATE_BOUNTY, OCCUPY_RADIUS, callWar, WAR_REINFORCE, WAR_TANKS, TANK_HP, TANK_BOUNTY, TANK_RELOAD, TANK_REINFORCE, NUKE_WARN, NUKE_KILL, NUKE_RADIUS, NUKE_HOUSES, warShells, craters, get nukeFx(){return nukeFx}, set nukeFx(v){nukeFx=v}, nuke, spawnSoldier, callWar, get war(){return war}, soldiers, fallen, warClock, startWar, endWar, shell, killSoldier, set warsOn(v){warsEnabled=v}, WAR_FIRST, WAR_LIFE, WAR_SOLDIERS, SOLDIER_HP, SOLDIER_BOUNTY, WAR_GAP_MIN, indoor, pickErrand, houseService, updateIndoor, set errands(v){errandsEnabled=v}, AI_REFUEL_BELOW, AI_FUEL_FLOOR, AI_FUEL_USE, ERRAND_EVERY, ERRAND_TIMEOUT, stationsIn, trainPose, nextTrainIn, getTrain, trainsIn, railStopsIn, onPlatform, TRAIN_FARE, TRAIN_DWELL, TRAIN_PERIOD, STOP_SPACE, STOP_X0, RAIL_Y0, RAIL_SPACE, RAIL_GAP, TRAIN_LEN, PLATFORM, set trainShift(v){trainShift=v}, hpFraction, ESCAPE_SPOT, HORROR_KILLS, DEMO_HIT, DEMO_HP, MAX_DEMOS, aliens, alienClock, spawnAliens, shootAlien, set aliensOn(v){aliensEnabled=v}, ALIEN_INTERVAL, ALIEN_COUNT, ALIEN_SPEED, ALIEN_CHASE_TIME, ALIEN_BOUNTY, ABDUCT_TIME, MOON_TERM, CHEAT_MONEY, HORSE_CELL, HORSE_TROT, HORSE_GALLOP, skidMarks, doorOf, ROOM_W, ROOM_H, furnitureOf, destroyHouse, interactionPrompt, roomLayout, enterHouse, exitHouse,
   get activeSkin(){return activeSkin}, buySkin, radio, makeSong, SCALES, BEER_PRICE, WINE_PRICE, DRUNK_DRIVE, drunkK, ownsSkin: i => progress.ownedSkins.includes(i), menu, SKINS, CAR_MODELS, ROAD_W, SIDEWALK_W, WALK_OFF, EDGE, spawnPedOnSidewalk,
   school, makeQuestion, TEACHER_HOME, SHOUT, WRONG_FINE, RUN_FINE, QUESTION_TIME, TAUNTS, answerQuestion, atBlackboard, LESSON_LEN, ANSWER_PAY, LESSON_BONUS, nearestAlex, talkToAlex, ALEX_LINES, selectCar, tv, TV_CHANNELS, atTv, RESTAURANT_ITEMS, MECHANIC_ITEMS, TUNE_MAX, TUNE_SPEED, PAINTS, shop, SHOP_ITEMS, buyItem, lotteryPrize, LOTTERY_PRIZE, atShopCounter, openShop, drawShop, trunk, trunkOf, trunkAdd, trunkTake, TRUNK_SLOTS, STORABLE, openTrunk, drawTrunk, atCarTrunk, carRear, drawCar, makeCar, collide, mapView, poisIn, worldToMap, mapToWorld, radarPois, PIN_MAX, get clock(){return clock} };`);
 
@@ -2462,10 +2462,10 @@ G.npcs.length = 0; G.aiCars.length = 0;
   Object.assign(G.player, { x: G.C + 160000, y: G.C + 300, inCar: false, inHouse: null, riding: null, dead: 0, arrested: 0, passedOut: 0, health: 100, abduct: null, moon: null });
   G.progress.phone = 2; G.progress.phoneCracked = false; G.progress.phoneScores = { snake: 0, flappy: 0 }; G.phone.log.length = 0;
   press('KeyP');
-  check('a főképernyő 4 appja: Robi, Játékok, Videók, Hírek', G.PHONE_APPS.map(a => a.id).join() === 'chat,games,videos,news' && G.phone.app === 'home');
+  check('a főképernyő 5 appja: Robi, Játékok, Videók, Hírek, Hívás', G.PHONE_APPS.map(a => a.id).join() === 'chat,games,videos,news,people' && G.phone.app === 'home');
   press('Digit2'); check('2: a Játékok', G.phone.app === 'games');
   press('Escape'); check('Esc: vissza a főképernyőre', G.phone.app === 'home' && G.phone.open);
-  press('Digit5'); check('nincs 5. app (nem történik semmi)', G.phone.app === 'home');
+  press('Digit6'); check('nincs 6. app (nem történik semmi)', G.phone.app === 'home');
   // ---- kígyó (tiszta lépések) ----
   const r0 = () => 0.5;
   const sg = G.snakeNew(r0);
@@ -2615,7 +2615,7 @@ G.npcs.length = 0; G.aiCars.length = 0;
   check('a P megnyitja a telefont, Robi köszön', G.phone.open && G.phone.log.length === 1 && G.phone.log[0].from === 'ai');
   const clk = G.clock; step(30);
   check('telefonozás közben áll a játék', G.clock === clk);
-  check('a telefon főképernyőn nyílik meg (4 app)', G.phone.app === 'home' && G.phone.hits.filter(h => h.app).length === 4);
+  check('a telefon főképernyőn nyílik meg (5 app)', G.phone.app === 'home' && G.phone.hits.filter(h => h.app).length === 5);
   press('Digit1');
   check('az 1-es a Robi appot nyitja (csevegés)', G.phone.app === 'chat');
   const type = str => { for (const ch of str) { listeners.keydown({ code: 'Key' + ch.toUpperCase(), key: ch, repeat: false }); listeners.keyup({ code: 'Key' + ch.toUpperCase() }); } };
@@ -3367,6 +3367,103 @@ check('nincs kitöltetlen ADR (a minta szövegével)', adrFiles.every(f => {
   G.player.shout = null; listeners.keydown({ code: 'KeyZ', repeat: false });
   check('felirat nélküli esemény (code: KeyZ) is beszól', !!G.player.shout);
   G.net.others.clear(); G.npcs.length = 0; G.player.shout = null; G.spawn = true;
+}
+
+// ===== telefonhívás (ADR-0055) – a végén, mert a világ véletlenjét nem használja, de a hálózati állapotot átállítja =====
+{
+  G.spawn = false; G.npcs.length = 0; G.aiCars.length = 0;
+  Object.assign(G.player, { x: G.C, y: G.C, inCar: false, inHouse: null, riding: null, dead: 0, arrested: 0, passedOut: 0, abduct: null, moon: null });
+  const sentP = []; G.net.online = true; G.net.ws = { send(t) { sentP.push(JSON.parse(t)); } }; G.net.id = 7; G.net.others.clear();
+  G.net.others.set(3, { id: 3, name: 'Béla', x: G.C, y: G.C, dx: G.C, dy: G.C, a: 0, da: 0 }); G.net.others.set(4, { id: 4, name: 'Anna', x: G.C, y: G.C, dx: G.C, dy: G.C, a: 0, da: 0 });
+  const last = () => sentP[sentP.length - 1];
+  G.progress.phone = 1; G.phone.call = null; G.phone.open = false;
+  const tttInProgress = () => { const g = G.tttNew('X'); g.mine = true; G.tttPlay(g, 0, 'X'); G.tttPlay(g, 1, 'O'); return g; };
+  // tiszta X–O
+  check('X–O: sor / oszlop / átló nyer, tele tábla döntetlen, üres tábla még megy',
+    G.tttWinner(['X', 'X', 'X', '', '', '', '', '', '']) === 'X' && G.tttWinner(['O', '', '', 'O', '', '', 'O', '', '']) === 'O' && G.tttWinner(['X', 'O', '', '', 'X', '', '', '', 'X']) === 'X'
+    && G.tttWinner(['X', 'O', 'X', 'X', 'O', 'O', 'O', 'X', 'X']) === 'draw' && G.tttWinner(Array(9).fill('')) === '');
+  { const g = G.tttNew('X');
+    check('X–O: csak a soron lévő léphet, foglalt mezőre és érvénytelen helyre nem', !G.tttPlay(g, 0, 'O') && G.tttPlay(g, 0, 'X') && !G.tttPlay(g, 0, 'O') && !G.tttPlay(g, 9, 'O') && !G.tttPlay(g, 1.5, 'O') && G.tttPlay(g, 1, 'O') && g.turn === 'X'); }
+  { const g = G.tttNew('X'); [[0, 'X'], [3, 'O'], [1, 'X'], [4, 'O'], [2, 'X']].forEach(([c, w]) => G.tttPlay(g, c, w));
+    check('X–O: a nyertes után vége a játéknak, nem lehet tovább lépni', g.over && g.win === 'X' && !G.tttPlay(g, 8, 'O')); }
+  check('a szövegtördelő a szóköz nélküli hosszú szót is darabolja', G.phoneWrap('a'.repeat(75), 30).every(l => l.length <= 30) && G.phoneWrap('a'.repeat(75), 30).length === 3);
+  // hívás indítása
+  G.progress.phone = 0; check('telefon nélkül nem lehet hívni', G.startCall(3) === false && !G.phone.call);
+  G.progress.phone = 1; check('ismeretlen játékost nem lehet hívni', G.startCall(99) === false);
+  const n0 = sentP.length;
+  check('hívás indul: üzenet megy a szerverre, a telefon a hívás-képernyőre vált', G.startCall(3) && G.phone.call.state === 'out' && G.phone.app === 'call' && last().t === 'ph' && last().to === 3 && last().k === 'call' && sentP.length === n0 + 1);
+  check('hívás közben másikat nem lehet indítani', G.startCall(4) === false && G.phone.call.with === 3);
+  G.phoneReceive({ t: 'ph', from: 4, name: 'Anna', k: 'accept' }); check('idegen felvétele nem számít', G.phone.call.state === 'out');
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'accept' }); check('a felvétel után élő a hívás', G.phone.call.state === 'on' && G.phone.call.log.length === 1);
+  // üzenetek
+  G.phone.input = 'Szia Béla!'; const nm = sentP.length;
+  check('üzenet küldése: elmegy és megjelenik a naplóban', G.sendCallMsg() && last().k === 'msg' && last().text === 'Szia Béla!' && last().to === 3 && G.phone.input === '' && G.phone.call.log.some(l => l.from === 'me' && l.text === 'Szia Béla!') && sentP.length === nm + 1);
+  G.phone.input = '   '; check('üres üzenetet nem küld', G.sendCallMsg() === false);
+  const ln = G.phone.call.log.length;
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'msg', text: 'Szevasz!' }); check('a másik üzenete bekerül a naplóba', G.phone.call.log.length === ln + 1 && G.phone.call.log[ln].from === 'them' && G.phone.call.log[ln].text === 'Szevasz!');
+  G.phoneReceive({ t: 'ph', from: 99, name: 'Idegen', k: 'msg', text: 'hé' }); check('nem a beszélgetőtárstól jövő üzenetet eldobja', G.phone.call.log.length === ln + 1);
+  G.phone.app = 'call'; G.phone.open = true; G.phone.input = '';
+  G.phoneKey({ code: 'KeyH', key: 'h' }); G.phoneKey({ code: 'KeyA', key: 'á' }); G.phoneKey({ code: 'Enter', key: 'Enter' });
+  check('a hívás-képernyőn gépelve (ékezettel) és Entert nyomva üzenet megy', last().k === 'msg' && last().text === 'há');
+  // X–O hálón
+  check('játék indítása: az indító X és kezd, a másik értesül', G.startGame() && G.phone.call.game.me === 'X' && last().k === 'game' && last().g === 'start');
+  check('játék közben nem lehet újat indítani', G.startGame() === false);
+  const ng = sentP.length; G.playCell(4);
+  check('lépés: a mező kitöltődik és elmegy a szerverre', G.phone.call.game.b[4] === 'X' && last().g === 'move' && last().c === 4 && sentP.length === ng + 1);
+  check('nem a te köröd: nem lehet lépni, nem megy üzenet', G.playCell(0) === false && sentP.length === ng + 1);
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'game', g: 'move', c: 4 }); check('foglalt mezőre jövő lépést eldobja', G.phone.call.game.b[4] === 'X' && G.phone.call.game.turn === 'O');
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'game', g: 'move', c: 0 }); check('a másik lépése megjelenik (O)', G.phone.call.game.b[0] === 'O' && G.phone.call.game.turn === 'X');
+  G.playCell(1); G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'game', g: 'move', c: 3 }); G.playCell(7);
+  check('a nyertes lépés után vége a játéknak (X nyert), és a napló jelzi', G.phone.call.game.over && G.phone.call.game.win === 'X' && G.phone.call.log.some(l => /Nyertél/.test(l.text)));
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'game', g: 'start' });
+  check('a másik új játékot indít: te vagy az O, és ő kezd', G.phone.call.game.me === 'O' && !G.phone.call.game.over && G.phone.call.game.turn === 'X' && G.playCell(2) === false);
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'game', g: 'move', c: 8 }); check('az új játékban az ő lépése megjelenik', G.phone.call.game.b[8] === 'X' && G.playCell(2) && last().c === 2);
+  // egyszerre indított játék: az alacsonyabb azonosítójú marad X (a saját id 7, a másiké 3 → ő X, mi O)
+  G.phone.call.game = null; G.startGame(); G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'game', g: 'start' });
+  check('egyszerre indított játéknál az alacsonyabb azonosítójú az X', G.phone.call.game.me === 'O');
+  G.phone.call.game = null; G.net.id = 2; G.startGame(); G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'game', g: 'start' });
+  check('…és fordítva: ha nekem kisebb az azonosítóm, én maradok X', G.phone.call.game.me === 'X'); G.net.id = 7;
+  G.phone.call.game = tttInProgress();
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'game', g: 'start' });
+  check('a másik új játéka felülírja a félbemaradt régit (a táblák nem csúsznak szét)', G.phone.call.game.me === 'O' && G.phone.call.game.moves === 0 && !G.phone.call.game.over);
+  // kirajzolás (nem dobhat hibát)
+  let drew = true; try { G.drawPhone(1280, 720); G.phone.app = 'people'; G.drawPhone(1280, 720); G.phone.app = 'call'; G.drawPhone(1280, 400); } catch (e) { drew = false; console.log(e); }
+  check('a hívás- és a lista-képernyő kirajzolható', drew);
+  // letevés
+  const nh = sentP.length; G.hangUp('mennem kell');
+  check('letevés: a másik értesül, a hívás megszűnik, a lista jön', last().k === 'end' && last().r === 'mennem kell' && sentP.length === nh + 1 && G.phone.call === null && G.phone.app === 'people');
+  // bejövő hívás
+  G.phone.open = false; G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'call' });
+  check('bejövő hívás: csörög, a telefon nyitásakor a hívás-képernyő jön', G.phone.call.state === 'in' && G.phone.call.with === 3 && (G.openPhone(), G.phone.app === 'call'));
+  G.phone.open = true; G.phoneKey({ code: 'Enter', key: 'Enter' });
+  check('Enter felveszi a hívást, és a másik értesül', G.phone.call.state === 'on' && last().k === 'accept' && last().to === 3);
+  G.hangUp(); G.phone.open = true;
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'call' }); G.phoneKey({ code: 'Escape' });
+  check('Esc elutasítja a bejövő hívást', G.phone.call === null && last().k === 'end' && last().r === 'elutasította');
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'call' }); const nb = sentP.length; G.phoneReceive({ t: 'ph', from: 4, name: 'Anna', k: 'call' });
+  check('foglaltságkor a második hívót visszautasítja, az első hívás marad', last().k === 'end' && last().to === 4 && last().r === 'foglalt' && G.phone.call.with === 3 && sentP.length === nb + 1);
+  G.hangUp(); G.progress.phone = 0; G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'call' });
+  check('telefon nélkül a bejövő hívást visszautasítja', G.phone.call === null && last().k === 'end' && last().r === 'nincs telefonja'); G.progress.phone = 1;
+  // bejövő hívás: gépelés közben nem ugrik el a képernyő; házban „nem érhető el”
+  G.phone.open = true; G.phone.app = 'chat'; G.phone.input = 'félig kész'; G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'call' });
+  check('csevegés közben a bejövő hívás nem szakítja meg a gépelést', G.phone.app === 'chat' && G.phone.input === 'félig kész' && G.phone.call.state === 'in'); G.hangUp();
+  G.phone.open = false; G.player.inHouse = { furniture: [] }; G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'call' });
+  check('házban a bejövő hívást azonnal „nem érhető el”-lel utasítja', G.phone.call === null && last().k === 'end' && last().r === 'nem érhető el'); G.player.inHouse = null;
+  // időzítések
+  G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'call' }); G.tickCall(G.CALL_RING + 1);
+  check('fel nem vett hívás idővel megszűnik (és a másik értesül)', G.phone.call === null && last().k === 'end');
+  G.phone.open = false; G.startCall(3); G.tickCall(G.CALL_RING + 1);
+  check('a nem felvett kimenő hívás is megszűnik', G.phone.call === null);
+  G.startCall(3); G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'accept' }); G.net.others.delete(3); G.tickCall(1); const stillThere = !!G.phone.call; G.tickCall(2);
+  check('ha a másik kilép, rövid türelmi idő után megszakad a vonal', stillThere && G.phone.call === null);
+  G.net.others.set(3, { id: 3, name: 'Béla', x: G.C, y: G.C, dx: G.C, dy: G.C, a: 0, da: 0 }); G.startCall(3); G.phoneReceive({ t: 'ph', from: 3, name: 'Béla', k: 'end', r: 'foglalt' });
+  check('a másik letétele megszünteti a hívást', G.phone.call === null);
+  // lista: számgombbal hívás
+  G.phone.open = true; G.phone.app = 'people'; const peers = G.phonePeers();
+  check('a hívható játékosok névsorban jönnek', peers.length === 2 && peers[0].name === 'Anna' && peers[1].name === 'Béla');
+  G.phoneKey({ code: 'Digit2', key: '2' }); check('a 2-es szám a második játékost hívja', G.phone.call && G.phone.call.with === 3);
+  G.hangUp(); G.net.online = false; check('kapcsolat nélkül nem lehet hívni', G.startCall(3) === false);
+  G.phone.open = false; G.net.others.clear(); G.net.ws = null; G.phone.call = null; G.phone.app = 'home'; G.spawn = true;
 }
 
 console.log(failed ? `\n${failed} teszt elbukott` : '\nMinden teszt sikeres');

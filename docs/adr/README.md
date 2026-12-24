@@ -59,3 +59,4 @@ Itt van naplózva minden architekturális döntés: mit, miért és milyen alter
 | [0052](0052-autolopas-es-kozelharc.md) | Autólopás (sofőr kirántása) és közelharc (ütés, C) | Elfogadva | 2026-12-05 |
 | [0053](0053-autoszalonok-es-autovalasztek.md) | Autószalonok az út szélén (E: autóvásárlás), autólista append-only bővítése | Elfogadva | 2026-12-12 |
 | [0054](0054-beszolas-szovegbuborek-a-halozaton.md) | Beszólás: szövegbuborék + hang, a hálózaton is (a többi játékos is látja) | Elfogadva | 2026-12-20 |
+| [0055](0055-telefonhivas-online-jatekosok-kozott.md) | Telefonhívás online játékosok között: hívás, szöveges chat, közös X–O játék | Elfogadva | 2026-12-24 |

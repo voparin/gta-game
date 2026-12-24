@@ -5,6 +5,9 @@ A verziószám formája `FŐ.KISEBB.JAVÍTÁS`:
 - **JAVÍTÁS** (pl. 0.8.0 → 0.8.1): hibajavítás, beállítás finomítása
 - **FŐ** (pl. 0.9.0 → 1.0.0): nagy mérföldkő
 
+## 0.55.0 – 2026-12-24
+- Telefonhívás: a telefonban új „Hívás” app (5). Felhívhatsz egy online játékost; csörög, a másik felveheti vagy elutasíthatja (P: telefon, Enter: felvesz, Esc: elutasít). Hívás közben szövegesen chatelhettek, és játszhattok egymással X–O-t. A cloud szervert is frissíteni kell hozzá.
+
 ## 0.54.0 – 2026-12-24
 - Hajók a nyílt tengeren is: a part mellett kívül a mély vízben is horgonyoznak hajók (úszva vagy másik hajóval érhető el), és 5 nagy hajó lassan körözve járja a tengert (rájuk nem lehet felszállni).
 
