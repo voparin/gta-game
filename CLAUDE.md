@@ -17,6 +17,7 @@ Felülnézetes, GTA-szerű böngészős játék. Tiszta HTML + JavaScript (Canva
 | `tests/smoke.test.js` | füstteszt kamu böngészőkörnyezetben (Node, függőség nélkül) |
 | `.github/workflows/deploy.yml` | CI: teszt, majd publikálás GitHub Pages-re |
 | `CHANGELOG.md` | változásnapló, verziónként |
+| `docs/ATVITEL.md`, `scripts/setup.sh` | új gépre költözés: a Claude-nak szóló útmutató és az ellenőrző szkript (`bash scripts/setup.sh`) |
 | `docs/adr/` | architekturális döntések naplója (ADR), lásd lent |
 
 Fontos állandók a `game.js` elején: `WORLD` (pályaméret, a régi 10 000 px-es pálya 30-szoros területe), `CHUNK`, `ROAD_SPACING`, `HALF_CYCLE` (30 perc nappal / 30 perc éjszaka), `FADE` (alkonyat hossza).
